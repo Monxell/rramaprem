@@ -17,6 +17,12 @@ module.exports = async (req, res) => {
     }
     const admin = await requireAdmin(req, res)
     if (!admin) return
+    const h = String(req.query.history || '')
+    if (h) {
+      if (!/^[0-9a-f-]{36}$/i.test(h)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
+      const logs = await sb(`/rest/v1/token_logs?user_id=eq.${h}&select=delta,balance,reason,created_at&order=id.desc&limit=30`)
+      return json(res, 200, { ok: true, logs })
+    }
     const items = await sb('/rest/v1/users?select=id,name,email,role,tokens,banned,created_at&order=created_at.desc')
     let stats = null
     try { stats = await sb('/rest/v1/rpc/admin_stats', { method: 'POST', body: {} }) } catch (e) { console.error(e.message) }

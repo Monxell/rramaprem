@@ -36,13 +36,14 @@ module.exports = async (req, res) => {
     const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
     const mine = `/rest/v1/activations?user_id=eq.${u.id}&select=id`
     const num = p => count(p).catch(e => { console.error(e.message); return 0 })
-    const [total, today, [profile], [price], reviews] = await Promise.all([
+    const [total, today, all, [profile], [price], reviews] = await Promise.all([
       num(mine),
       num(mine + '&created_at=gte.' + encodeURIComponent(day + 'T00:00:00+07:00')),
+      num('/rest/v1/activations?select=id'), // gabungan semua akun
       safe(sb(me + '&select=name,avatar')),
       safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
       safe(sb('/rest/v1/reviews?select=stars,body,users(name)&order=created_at.desc&limit=10'))
     ])
-    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today } }, prices: price?.value || [], reviews })
+    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today, all } }, prices: price?.value || [], reviews })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }

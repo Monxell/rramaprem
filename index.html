@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rramaprem - Aktivasi Alight Motion Pro</title>
+<script src="/anim.js"></script>
 <meta name="description" content="Aktivasi Alight Motion Pro lewat email sendiri atau buat akun baru otomatis. Masuk, isi kredit, dan aktifkan dalam beberapa langkah.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="rramaprem">
@@ -237,6 +238,23 @@ input,textarea,select{font-size:16px!important}
 #logoutBtn{display:none}
 #tut{height:min(480px,70vh)}
 .head>div:not(.acts){min-width:0}
+.stats .stat.all{grid-column:1/-1}.stats .stat.all small{padding-top:0;padding-right:44px}
+/* header selalu menempel; bayangan atas menutup celah di atasnya */
+.wrap>.head{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14;box-shadow:0 -30px 0 var(--bg),0 10px 24px rgba(0,0,0,.25)}
+.prow.closing .chev{transform:none}
+#tut{height:min(640px,82vh)}
+#tScene{justify-content:flex-start;min-height:0;gap:6px}
+#tScene>b{font-size:17px;margin:10px 0 0}
+#tScene>p{font-size:13px}
+.tscr{flex:1;min-height:0;overflow:hidden;zoom:.8;text-align:left;pointer-events:none;border:1px solid var(--line);border-radius:18px;padding:10px}
+.tscr span.primary{display:block;text-align:center;box-sizing:border-box}
+.tscr span.mode{text-align:center}
+.thit{outline:3px solid var(--ok);outline-offset:2px;animation:thit 1s ease-in-out infinite!important}
+@keyframes thit{50%{outline-offset:6px;outline-color:transparent}}
+.tnav{display:flex;justify-content:space-around;border:1px solid var(--line);border-radius:18px;padding:10px}
+.tnav span{display:grid;justify-items:center;border-radius:12px;padding:6px 10px}
+.tnav i{font-style:normal}
+.tmenu{margin-top:10px;padding:12px;border-radius:12px;background:var(--card2)}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -250,7 +268,7 @@ input,textarea,select{font-size:16px!important}
       <b>rramaprem</b>
       <small>Aktivasi Alight Motion</small>
     </div>
-    <div class="acts"><button class="mini" id="adminBtn" hidden>Admin</button><button class="mini" id="logoutBtn">Keluar</button><button class="ibtn" id="guideBtn" aria-label="Panduan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zv14"/></svg></button><button class="ibtn" id="histBtn" aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="ibtn" id="themeBtn" aria-label="Ganti tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button></div>
+    <div class="acts"><button class="mini" id="adminBtn" hidden>Admin</button><button class="mini" id="logoutBtn">Keluar</button><button class="ibtn" id="guideBtn" aria-label="Panduan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 01-1-1V4a1 1 0 011-1h5a4 4 0 014 4 4 4 0 014-4h5a1 1 0 011 1v13a1 1 0 01-1 1h-6a3 3 0 00-3 3 3 3 0 00-3-3z"/></svg></button><button class="ibtn" id="histBtn" aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="ibtn" id="themeBtn" aria-label="Ganti tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button></div>
   </header>
 
   <!-- MANUAL -->
@@ -265,6 +283,7 @@ input,textarea,select{font-size:16px!important}
         <span>Token kamu</span><b id="tokCount" style="font-size:20px">0</b>
       </div>
     </div>
+    <div class="card" id="lowCard" data-t="home" hidden><b id="lowText"></b><p class="hint">Isi lagi sebelum habis supaya aktivasi tidak terhenti.</p><button class="primary" id="lowBtn" type="button">Lihat harga kredit</button></div>
     <div class="card" id="noTokenCard" hidden>
       <h2>Token kamu belum ada</h2>
       <p class="hint">Isi token dulu. Tekan ikon chat di kanan bawah untuk menghubungi admin.</p>
@@ -297,7 +316,7 @@ input,textarea,select{font-size:16px!important}
         <p class="hint">Kami akan mengirim tautan verifikasi ke email Anda.</p>
         <label for="em">Email Alight Motion</label>
         <input id="em" type="email" placeholder="nama@email.com" autocomplete="off">
-        <button class="primary" id="b1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13l5-5"/></svg> Kirim Magic Link</button>
+        <button class="primary" id="b1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Kirim Magic Link</button>
         <div class="msg" id="m1"></div>
       </div>
 
@@ -337,11 +356,12 @@ input,textarea,select{font-size:16px!important}
     <div class="stats" data-t="home">
       <div class="stat"><div><small>Total aktivasi saya</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
       <div class="stat"><div><small>Aktivasi hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
+      <div class="stat all"><div><small>Total aktivasi semua member</small><b id="st-all">0</b></div><span class="sq" style="background:var(--white);color:var(--on)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2M16 3.1a4 4 0 010 7.8M21 21v-2a4 4 0 00-3-3.9"/></svg></span></div>
     </div>
       <div class="card"><h2>Video tutorial</h2>
       <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
       <div class="tctl"><button class="ibtn" id="tPrev" type="button" aria-label="Sebelumnya" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="primary" id="tPlay" type="button">Putar tutorial</button><button class="ibtn" id="tNext" type="button" aria-label="Berikutnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      <div class="tcount" id="tCount">7 langkah</div></div>
+      <div class="tcount" id="tCount">12 langkah</div></div>
     <div class="card"><h2>Pertanyaan umum</h2>
       <details class="faq"><summary>Bagaimana login di Alight Motion?</summary><p class="hint">Buka Akun Saya, pilih Masuk dengan Email, lalu ikuti panduan di menu Panduan.</p></details>
       <details class="faq"><summary>Berapa lama masa aktif Pro?</summary><p class="hint">Tanggal berlaku tampil di kartu hasil setelah aktivasi berhasil.</p></details>
@@ -359,14 +379,14 @@ input,textarea,select{font-size:16px!important}
       </div>
       <div class="ptitle">Akun</div>
       <div class="card plist">
-        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Edit profil</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><label for="pNm">Nama</label><input id="pNm" maxlength="50"><button class="primary" id="pSave" type="button">Simpan profil</button></div></details>
-        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Ganti password</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><input type="password" id="pOld" placeholder="Password lama"><input type="password" id="pNew" placeholder="Password baru"><button class="primary" id="pPw" type="button">Ganti password</button></div></details>
+        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Edit profil</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><label for="pNm">Nama</label><input id="pNm" maxlength="50"><button class="primary" id="pSave" type="button">Simpan profil</button></div></details>
+        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Ganti password</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><input type="password" id="pOld" placeholder="Password lama"><input type="password" id="pNew" placeholder="Password baru"><button class="primary" id="pPw" type="button">Ganti password</button></div></details>
       </div>
       <div class="ptitle">Lainnya</div>
       <div class="card plist">
-        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList"></div></div></details>
-        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
-        <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Keluar</span></button>
+        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1110.3 18M7 6h1v4"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList"></div></div></details>
+        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
+        <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
       </div>
     </div>
   </section>
@@ -476,7 +496,7 @@ $('modeManual').onclick = () => setMode('manual')
 $('modeAuto').onclick = () => setMode('auto')
 function showStep(n) {
   step = n
-  document.querySelectorAll('.st').forEach(el => {
+  document.querySelectorAll('#steps .st').forEach(el => {
     const s = Number(el.dataset.s)
     el.classList.toggle('on', s === n)
     el.classList.toggle('done', s < n)
@@ -506,7 +526,7 @@ $('b1').onclick = async () => {
     if (j.ok || j.success) { $('w-em').textContent = em; say('m1', 'Link terkirim, cek email', 1); showStep(2) }
     else say('m1', j.message || j.error || 'Gagal mengirim link', 0)
   } catch (e) { say('m1', 'server gak nyambung: ' + e.message, 0) }
-  busy(b, false, '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13l5-5"/></svg> Kirim Magic Link')
+  busy(b, false, '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Kirim Magic Link')
 }
 $('b2').onclick = () => showStep(1)
 
@@ -634,6 +654,7 @@ function renderStats() {
   const s = ME?.stats || { total: 0, today: 0 }
   $('st-total').textContent = s.total.toLocaleString('id-ID')
   $('st-today').textContent = s.today.toLocaleString('id-ID')
+  $('st-all').textContent = (s.all || 0).toLocaleString('id-ID')
 }
 function renderHistory() {
   const box = $('hist'); box.innerHTML = ''
@@ -667,6 +688,9 @@ function renderMe() {
   $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
   $('noTokenCard').hidden = isAdmin || ME.tokens > 0
   $('adminBtn').hidden = !isAdmin
+  $('lowCard').hidden = isAdmin || !(ME.tokens > 0 && ME.tokens <= 2)
+  $('lowText').textContent = 'Token kamu tinggal ' + ME.tokens
+  $('lowBtn').onclick = () => { setTab('me'); const d = $('priceList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
   $('csFab').style.display = isAdmin ? 'none' : 'grid'
 }
 async function loadMe() {
@@ -742,14 +766,41 @@ $('chatForm').onsubmit = async e => {
 let tick = 0
 setInterval(() => { tick++; if (!document.hidden && (!$('chatBox').hidden || tick % 5 === 0)) syncChat() }, 4000)
 /* tutorial animasi bersuara */
+// layar tutorial disalin dari elemen asli halaman, jadi tampilannya ikut kalau halaman diubah
+function copyOf(el, edit) {
+  const c = el.cloneNode(true)
+  c.hidden = false
+  c.querySelectorAll('[hidden]').forEach(x => { if (!x.classList.contains('keep')) x.hidden = false })
+  c.querySelectorAll('input').forEach(x => x.setAttribute('value', x.value = ''))
+  c.querySelectorAll('.msg').forEach(x => x.remove())
+  if (edit) edit(c)
+  ;[c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'))
+  return c.outerHTML
+}
+const hit = (c, sel) => c.querySelector(sel).classList.add('thit')
+const fill = (c, sel, v) => { const i = c.querySelector(sel); i.value = v; i.setAttribute('value', v) }
+const modes = m => copyOf(document.querySelector('.modes'), c => { c.querySelectorAll('.mode').forEach(x => x.classList.remove('on', 'thit')); c.querySelector(m).classList.add('on', 'thit') })
+const manual = (n, edit) => copyOf($('manualCard'), c => {
+  c.querySelectorAll('.st').forEach(x => { x.classList.toggle('on', +x.dataset.s === n); x.classList.toggle('done', +x.dataset.s < n) })
+  ;['p1', 'p2', 'p3'].forEach((id, k) => { if (k + 1 !== n) c.querySelector('#' + id).remove() })
+  edit(c)
+})
+const result = (method, edit) => { const r = resultBlock({ email: method === 'manual' ? 'kamu@gmail.com' : 'akun.baru@contoh.com', orderId: 'CONTOH-123', planName: 'Pro', validUntil: 'tanggal aktif' }, method); edit(r); return '<div class="card">' + r.outerHTML + '</div>' }
+const nav = n => '<div class="tnav">' + [...$('nav').children].map(x => '<span class="' + (x.dataset.n === n ? 'thit' : '') + '">' + x.innerHTML + '</span>').join('') + '</div>'
+const app = (top, items) => '<div class="card"><small>Contoh tampilan ' + top + '</small>' + items + '</div>'
 const SCENES = [
-  ['Daftar akun', 'Di halaman login, tekan Daftar. Isi nama, email, dan password.', '<span class="mf">Nama kamu</span><span class="mf">email@gmail.com</span><span class="mf">******</span><span class="mb">Daftar</span>'],
-  ['Isi kredit', 'Tekan ikon chat hijau, pilih template tambah kredit, lalu kirim.', '<span class="mf">Saya mau tambah kredit</span><span class="mb">Kirim</span>'],
-  ['Buka Aktivasi', 'Tekan menu Aktivasi di bagian bawah. Pilih Manual atau Otomatis.', '<span class="mb">Aktivasi</span>'],
-  ['Manual: kirim link', 'Masukkan email pribadi kamu, lalu tekan Kirim Magic Link.', '<span class="mf">email@gmail.com</span><span class="mb">Kirim Magic Link</span>'],
-  ['Manual: verifikasi', 'Buka Gmail atau folder spam, salin link, tempel, lalu tekan Verifikasi.', '<span class="mf">https://link-dari-email</span><span class="mb">Verifikasi</span>'],
-  ['Otomatis', 'Pilih jumlah akun, lalu tekan Generate. Salin email hasilnya.', '<span class="mf">Jumlah: 1</span><span class="mb">Generate</span>'],
-  ['Login Alight Motion', 'Buka Akun Saya, pilih Masuk dengan Email, masukkan email, lalu tekan Login.', '<span class="mf">Email hasil aktivasi</span><span class="mb">Login</span>'],
+  ['Daftar akun', 'Di halaman awal, tekan tab Daftar. Isi nama, email, dan password minimal 6 karakter, lalu tekan tombol Daftar.', () => '<div class="modes"><span class="mode">Masuk</span><span class="mode on">Daftar</span></div><div class="card"><label>Nama</label><input value="Budi"><label>Email</label><input value="budi@gmail.com"><label>Password</label><input type="password" value="rahasia"><span class="primary thit">Daftar</span></div>'],
+  ['Isi kredit', 'Kalau token masih nol, tekan ikon chat hijau di kanan bawah. Pilih Saya mau tambah kredit, lalu tekan Kirim. Tunggu admin menambahkan token.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0' }) + '<div class="card"><b>Chat dengan admin</b><div class="tpl"><button>Saya mau tambah kredit</button></div><input value="Saya mau tambah kredit"><span class="primary thit">Kirim</span></div>'],
+  ['Buka menu Aktivasi', 'Setelah token masuk, tekan menu Aktivasi di bagian bawah layar.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '5' }) + nav('act')],
+  ['Pilih mode Manual', 'Pilih Manual kalau mau mengaktifkan Pro di email kamu sendiri.', () => modes('#modeManual')],
+  ['Isi email kamu', 'Ketik email Alight Motion kamu dengan benar, lalu tekan Kirim Magic Link. Tunggu sampai muncul tulisan link terkirim.', () => manual(1, c => { fill(c, '#em', 'kamu@gmail.com'); hit(c, '#b1') })],
+  ['Salin link dari email', 'Buka Gmail. Cari email dari Alight Motion, cek juga folder spam. Tekan tahan tombol atau link di email, lalu pilih Salin alamat link. Jangan dibuka dulu.', () => app('Gmail', '<h2>Alight Motion</h2><p class="hint">Email berisi link untuk masuk.</p><span class="primary">Link masuk</span><div class="tmenu thit">Salin alamat link</div>')],
+  ['Tempel dan verifikasi', 'Kembali ke halaman ini. Tempel link di kolom Link verifikasi, lalu tekan Verifikasi. Satu token terpakai.', () => manual(2, c => { c.querySelector('#w-em').textContent = 'kamu@gmail.com'; fill(c, '#lk', 'https://link-dari-email'); hit(c, '#b3') })],
+  ['Pro aktif', 'Kalau berhasil, muncul tanda Pro sukses beserta masa berlakunya. Kalau gagal, token dikembalikan.', () => result('manual', r => r.querySelector('.kvs').classList.add('thit'))],
+  ['Cara Otomatis', 'Belum punya akun? Pilih Otomatis, atur jumlah akun dengan tombol plus atau minus, lalu tekan Generate. Satu akun memakai satu token. Jangan tutup halaman.', () => modes('#modeAuto') + copyOf($('autoCard'), c => hit(c, '#bgAuto'))],
+  ['Salin email akun', 'Setelah selesai, tekan Salin di samping email akun baru.', () => result('auto', r => r.querySelector('.field button').classList.add('thit'))],
+  ['Login di Alight Motion', 'Buka aplikasi Alight Motion, masuk ke Akun Saya, pilih Masuk dengan Email. Masukkan email yang diaktifkan, lalu tekan Login. Untuk email sendiri, buka link login yang dikirim ke email.', () => app('aplikasi Alight Motion', '<h2>Masuk dengan Email</h2><input value="email yang diaktifkan"><span class="primary thit">Login</span>')],
+  ['Cek riwayat', 'Akun yang berhasil bisa dilihat lagi lewat ikon Riwayat di bagian atas halaman.', () => copyOf(document.querySelector('.head'), c => { hit(c, '#histBtn'); c.querySelector('#adminBtn').remove() })],
 ]
 let tRun = 0
 const tts = window.speechSynthesis
@@ -758,7 +809,9 @@ let tIdx = -1
 function draw(i) {
   const [title, text, mock] = SCENES[tIdx = i]
   $('tBar').innerHTML = SCENES.map((x, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('')
-  $('tScene').innerHTML = '<b>' + title + '</b><p>' + text + '</p>' + mock
+  $('tScene').innerHTML = '<b>' + (i + 1) + '. ' + title + '</b><p>' + text + '</p><div class="tscr" inert>' + mock() + '</div>'
+  const scr = $('tScene').querySelector('.tscr'), t = scr.querySelector('.thit')
+  if (t) scr.scrollTop = t.getBoundingClientRect().top - scr.getBoundingClientRect().top + scr.scrollTop - scr.clientHeight / 2
   $('tCount').textContent = (i + 1) + ' / ' + SCENES.length
   $('tPrev').disabled = i <= 0
   $('tNext').disabled = i >= SCENES.length - 1
@@ -780,7 +833,7 @@ function scene(i, run) {
   const [title, text] = draw(i)
   const start = Date.now()
   let done = false
-  const next = () => { if (done) return; done = true; setTimeout(() => scene(i + 1, run), Math.max(600, 3500 - (Date.now() - start))) }
+  const next = () => { if (done) return; done = true; setTimeout(() => scene(i + 1, run), Math.max(1500, 6000 - (Date.now() - start))) }
   if (tts) {
     const u = new SpeechSynthesisUtterance(title + '. ' + text)
     u.lang = 'id-ID'; u.rate = 1.02
@@ -788,8 +841,8 @@ function scene(i, run) {
     if (v) u.voice = v
     u.onend = u.onerror = next
     tts.speak(u)
-    setTimeout(next, 12000)
-  } else setTimeout(next, 3500)
+    setTimeout(next, 25000)
+  } else setTimeout(next, Math.max(6000, text.length * 70))
 }
 $('tPlay').onclick = () => {
   if ($('tPlay').dataset.on) return stopTut()
@@ -871,11 +924,6 @@ $('logoutBtn').onclick = async () => {
 setMode('manual'); showStep(1); renderStats(); renderHistory()
 loadMe(); loadBroadcasts()
 </script>
-<script>
-addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id==='csFab')return
-const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span')
-s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`
-b.append(s);setTimeout(()=>s.remove(),600)})
-</script>
+
 </body>
 </html>
