@@ -79,8 +79,6 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 .qty{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;width:max-content;margin:12px 0}
 .qty button{width:48px;height:44px;border:0;background:var(--card2);color:var(--ink);font:700 18px var(--ui);cursor:pointer}
 .qty output{width:56px;text-align:center;font:700 16px var(--ui)}
-.ogroup{display:flex;gap:8px;align-items:center}
-.ogroup input{margin:0}
 .ok-card{background:var(--okbg);border:1px solid #1d4a33;border-radius:24px;padding:18px;margin-top:14px}
 .acc{border:1px solid var(--line);border-radius:24px;padding:16px;margin-top:12px;background:var(--card)}
 .field{display:flex;gap:8px;align-items:stretch}
@@ -105,7 +103,6 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 .gstep i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 .gstep b{display:block}
 .gstep p{margin:2px 0 0;color:var(--dim);font-size:13px}
-.wa{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);text-decoration:none;margin-top:12px}
 @media(max-width:380px){.ibtn{width:36px;height:36px}}@media(max-width:340px){.logo{display:none}}
 /* animasi */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -170,7 +167,6 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 button,.mini,.item,.card,a{transition:transform .2s,box-shadow .2s,background-color .3s}
 button{position:relative;overflow:hidden}
 button:active,.item:active{transform:scale(.96)}
-.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;animation:rip .6s ease-out forwards;transform:scale(0)}
 @keyframes rip{to{transform:scale(2.5);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .wrap{padding-bottom:120px}
@@ -187,9 +183,6 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
 #stars button.on{color:var(--warn)}
 #tut{display:flex;flex-direction:column;aspect-ratio:9/16;max-width:270px;margin:0 auto 12px;border:8px solid #000;border-radius:36px;background:var(--bg);min-height:0}
 #tScene{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
-.mf,.mb{display:block;border-radius:14px;padding:12px;font-size:13px;animation:rise .5s both}
-.mf{border:1px solid var(--line);background:var(--card2);color:var(--dim);text-align:left}
-.mb{background:var(--white);color:var(--on);font-weight:800;animation:rise .5s .4s both,tap 1.4s 1s infinite}
 /* nav */
 #nav{gap:4px;padding:8px 6px}
 #nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;overflow:visible;outline:none}
@@ -198,7 +191,6 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
 #nav button.on i{background:var(--white);color:var(--on)}
 #nav button:focus-visible i{outline:2px solid var(--dim)}
 #nav .ic{width:20px;height:20px}
-#nav .rip{display:none}
 /* profil */
 .phero{text-align:center;padding-top:26px}
 .ava{position:relative;width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
@@ -255,6 +247,13 @@ input,textarea,select{font-size:16px!important}
 .tnav span{display:grid;justify-items:center;border-radius:12px;padding:6px 10px}
 .tnav i{font-style:normal}
 .tmenu{margin-top:10px;padding:12px;border-radius:12px;background:var(--card2)}
+.genlog{list-style:none;margin:12px 0 0;padding:0;text-align:left;font-size:13px}
+.genlog li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.genlog li::before{content:"✓";color:var(--ok);width:14px;flex:none}
+.genlog li.err::before{content:"✕";color:var(--err)}
+.genlog li.run::before,.spin{content:"";display:inline-block;width:11px;height:11px;margin-top:3px;border:2px solid var(--line);border-top-color:var(--ok);border-radius:50%;animation:spin .8s linear infinite}
+.genlog li span{flex:1;overflow-wrap:anywhere}
+.genlog li small{color:var(--dim)}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -283,6 +282,8 @@ input,textarea,select{font-size:16px!important}
         <span>Token kamu</span><b id="tokCount" style="font-size:20px">0</b>
       </div>
     </div>
+    <div class="card" id="guestCard" data-t="home" hidden><p class="hint" style="margin-top:0">Lihat-lihat dulu. Masuk atau daftar saat mau aktivasi.</p><button class="primary" id="guestBtn" type="button">Masuk / Daftar</button></div>
+    <div class="card" id="downCard" style="border-color:var(--warn)" hidden><h2>Aktivasi sedang gangguan</h2><p class="hint" id="downText"></p></div>
     <div class="card" id="lowCard" data-t="home" hidden><b id="lowText"></b><p class="hint">Isi lagi sebelum habis supaya aktivasi tidak terhenti.</p><button class="primary" id="lowBtn" type="button">Lihat harga kredit</button></div>
     <div class="card" id="noTokenCard" hidden>
       <h2>Token kamu belum ada</h2>
@@ -347,6 +348,7 @@ input,textarea,select{font-size:16px!important}
         <div class="qty"><button id="qMinus" aria-label="Kurangi">&minus;</button><output id="qOut">1</output><button id="qPlus" aria-label="Tambah">+</button></div>
 
         <button class="primary" id="bgAuto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate 1 Akun Pro</button>
+        <ul id="genLog" class="genlog keep" aria-live="polite" hidden></ul>
         <div class="msg" id="mgAuto"></div>
       </div>
 
@@ -455,7 +457,6 @@ const randOrderId = () => 'rrama-ord-' + String(Math.floor(10000 + Math.random()
 /* storage */
 const readHist = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]') } catch { return [] } }
 const writeHist = list => { try { localStorage.setItem(HIST_KEY, JSON.stringify(list)) } catch {} }
-const todayStr = () => new Date().toLocaleDateString('id-ID')
 
 function saveSuccess({ email, orderId, planName, validUntil, method }) {
   const list = readHist()
@@ -467,6 +468,7 @@ function saveSuccess({ email, orderId, planName, validUntil, method }) {
 /* tampilan */
 let view = 'home'
 function showView(name) {
+  stopTut()
   view = name
   const id = { home: 'v-manual', guide: 'v-guide', history: 'v-history', result: 'v-result' }[name]
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id))
@@ -531,23 +533,21 @@ $('b1').onclick = async () => {
 $('b2').onclick = () => showStep(1)
 
 /* manual: verifikasi */
-$('b3').onclick = async () => {
+$('b3').onclick = once(async () => {
   const raw = $('lk').value.trim()
   if (!raw) return say('m2', 'Link kosong', 0)
-  const c = await consume()
-  if (!c.ok) return say('m2', c.message, 0)
   const b = $('b3'); busy(b, true, 'Memverifikasi...')
   try {
-    const j = await post('verify-link', { email: $('w-em').textContent, magicLink: raw, customOrderId: randOrderId() })
+    const j = await activate('verify-link', { email: $('w-em').textContent, magicLink: raw, customOrderId: randOrderId() })
     if (j.ok && j.premiumActive) {
-      const u = j.userData || {}, vip = j.vip || {}
-      $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, remainingLimit: vip.remainingLimit }, 'manual'))
-      saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual', remainingLimit: vip.remainingLimit })
+      const u = j.userData || {}
+      $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil }, 'manual'))
+      saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual' })
       showStep(1); showView('result'); loadMe()
-    } else { await refund(); say('m2', j.message || j.error || 'Verifikasi gagal', 0) }
-  } catch (e) { await refund(); say('m2', 'server gak nyambung: ' + e.message, 0) }
+    } else { say('m2', j.message || j.error || 'Verifikasi gagal', 0) }
+  } catch (e) { say('m2', 'server gak nyambung: ' + e.message, 0) }
   busy(b, false, 'Verifikasi')
-}
+})
 
 /* auto generate */
 /* jumlah akun (1-5) */
@@ -565,30 +565,51 @@ $('qPlus').onclick = () => setQty(qty + 1)
 setQty(1)
 
 function resultNote(txt, ok) { const m = document.createElement('div'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = txt; return m }
+// satu baris log per tahap; detiknya berjalan selama tahap itu belum selesai
+function logStep(text) {
+  const li = document.createElement('li'), t = document.createElement('span'), time = document.createElement('small')
+  li.className = 'run'; t.textContent = text; li.append(t, time); $('genLog').append(li)
+  const start = Date.now(), tick = () => time.textContent = Math.round((Date.now() - start) / 1000) + ' dtk'
+  tick(); const timer = setInterval(tick, 1000)
+  return (ok, msg) => { clearInterval(timer); tick(); li.className = ok ? 'ok' : 'err'; if (msg) t.textContent = msg }
+}
 async function generate(btn) {
+  if (btn.disabled) return
   const total = qty
   const box = $('resultBox')
   box.replaceChildren()
+  $('genLog').replaceChildren(); $('genLog').hidden = false
+  // tombol langsung berubah begitu ditekan, sebelum menunggu server
+  busy(btn, true, '<i class="spin"></i> Memproses...')
+  $('qMinus').disabled = $('qPlus').disabled = true
   let okCount = 0
   for (let i = 1; i <= total; i++) {
+    const label = total > 1 ? 'Akun ' + i + '/' + total + ': ' : ''
     const customOrderId = randOrderId()
-    const c = await consume()
-    if (!c.ok) { box.append(resultNote(c.message, 0)); break }
-    busy(btn, true, 'Membuat akun ' + i + ' dari ' + total + ' (5-25 detik)...')
+    const done = logStep(label + 'membuat akun (biasanya 5-25 detik)...')
     try {
-      const j = await post('am/generate', { customOrderId })
+      const j = await activate('am/generate', { customOrderId })
       if (j.ok && j.success) {
         okCount++
-        box.append(resultBlock({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, remainingLimit: j.vip && j.vip.remainingLimit }, 'auto'))
-        saveSuccess({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, method: 'auto', remainingLimit: j.vip && j.vip.remainingLimit })
-        if (okCount === 1) showView('result')
-      } else { await refund(); box.append(resultNote('Akun ' + i + ': ' + (j.message || j.error || 'gagal dibuat'), 0)) }
-    } catch (e) { await refund(); box.append(resultNote('server gak nyambung: ' + e.message, 0)) }
+        done(true, label + 'akun jadi: ' + j.email)
+        box.append(resultBlock({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil }, 'auto'))
+        saveSuccess({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, method: 'auto' })
+        logStep(label + 'tersimpan di Riwayat')(true)
+      } else {
+        const why = j.message || j.error || 'gagal dibuat'
+        done(false, label + why); box.append(resultNote('Akun ' + i + ': ' + why, 0))
+        if (j.stop) break
+      }
+    } catch (e) {
+      done(false, label + 'server gak nyambung'); box.append(resultNote('server gak nyambung: ' + e.message, 0))
+    }
   }
   loadMe()
+  logStep('Selesai: ' + okCount + ' dari ' + total + ' akun berhasil')(okCount > 0)
   if (okCount) box.append(resultNote(okCount + ' dari ' + total + ' akun berhasil dibuat', 1))
-  else showView('result')
+  showView('result')
   busy(btn, false, autoLabel())
+  setQty(qty)
 }
 $('bgAuto').onclick = () => generate($('bgAuto'))
 
@@ -609,7 +630,7 @@ function copyBtn(text) {
   }
   return b
 }
-function resultBlock({ email, orderId, planName, validUntil, remainingLimit }, method) {
+function resultBlock({ email, orderId, planName, validUntil }, method) {
   const wrap = document.createElement('div')
   wrap.className = 'ok-card'
   const head = document.createElement('div'); head.className = 'row'
@@ -627,7 +648,6 @@ function resultBlock({ email, orderId, planName, validUntil, remainingLimit }, m
   acc.append(lbl, f)
 
   const kv = document.createElement('div'); kv.className = 'kvs'
-  kv.innerHTML = ''
   const left = document.createElement('div'); left.innerHTML = 'ORDER ID <b></b>'; left.querySelector('b').textContent = orderId || '-'
   const right = document.createElement('div'); right.className = 'g'; right.textContent = 'Berlaku s/d ' + (validUntil || '-')
   kv.append(left, right)
@@ -675,13 +695,11 @@ $('clearHist').onclick = async () => {
 }
 /* member: token, pengumuman, keluar */
 let ME = null
-const refund = () => fetch('/api/refund', { method: 'POST' }).catch(() => {})
-async function consume() {
-  try {
-    const r = await fetch('/api/consume', { method: 'POST' })
-    const j = await r.json().catch(() => ({}))
-    return { ok: r.ok && !!j.ok, message: j.message || 'Gagal memakai token' }
-  } catch (e) { return { ok: false, message: 'server gak nyambung: ' + e.message } }
+// token dipotong dan dikembalikan oleh server
+async function activate(path, data) {
+  const r = await fetch('/api/aktivasi', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, data }) })
+  const j = await r.json()
+  return r.ok ? j : { ...j, ok: false, stop: true }
 }
 function renderMe() {
   const isAdmin = ME.role === 'admin'
@@ -693,16 +711,39 @@ function renderMe() {
   $('lowBtn').onclick = () => { setTab('me'); const d = $('priceList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
   $('csFab').style.display = isAdmin ? 'none' : 'grid'
 }
+// tamu: halaman bisa dilihat, masuk/daftar baru diminta saat mau aktivasi
+const toLogin = () => { location.href = '/login.html' }
+async function needLogin() {
+  if (await ask('Masuk atau daftar dulu untuk aktivasi', { ok: 'Masuk / Daftar' })) toLogin()
+}
+document.addEventListener('click', e => {
+  if (ME || !e.target.closest('#b1,#b3,#bgAuto,#nav button[data-n="me"]')) return
+  e.preventDefault(); e.stopImmediatePropagation()
+  needLogin()
+}, true)
+function renderGuest(j) {
+  $('memberBox').hidden = $('noTokenCard').hidden = $('lowCard').hidden = $('adminBtn').hidden = true
+  $('csFab').style.display = 'none'
+  $('guestCard').hidden = false
+  $('guestBtn').onclick = toLogin
+  $('st-all').textContent = (j.stats.all || 0).toLocaleString('id-ID')
+  renderExtra(j)
+}
 async function loadMe() {
-  const r = await fetch('/api/me')
-  if (r.status === 401) return location.replace('/login.html')
-  const j = await r.json().catch(() => ({}))
-  if (!r.ok) {
+  const r = await fetch('/api/me').catch(() => null)
+  const j = r ? await r.json().catch(() => ({})) : {}
+  if (!r?.ok) {
+    document.body.style.visibility = 'visible'
+    if (r?.status !== 403) {
+      await ask(j.message || 'Server tidak bisa dihubungi', { ok: 'Coba lagi', cancel: '' })
+      return location.reload()
+    }
     await ask(j.message || 'Akun tidak aktif', { cancel: '' })
     await fetch('/api/logout', { method: 'POST' }).catch(() => {})
     return location.replace('/login.html')
   }
   ME = j.user
+  if (!ME) { renderGuest(j); document.body.style.visibility = 'visible'; return }
   renderStats()
   renderMe(); renderExtra(j)
   document.body.style.visibility = 'visible'
@@ -724,7 +765,9 @@ async function loadBroadcasts() {
   })
 }
 document.addEventListener('click', e => {
-  if (!ME || ME.role === 'admin' || ME.tokens > 0 || !e.target.closest('#b1,#b3,#bgAuto')) return
+  if (!ME || ME.role === 'admin' || !e.target.closest('#b1,#b3,#bgAuto')) return
+  if (!$('downCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); return toast($('downText').textContent, 'err') }
+  if (ME.tokens > 0) return
   e.preventDefault(); e.stopImmediatePropagation()
   openChat()
 }, true)
@@ -752,9 +795,8 @@ async function syncChat() {
 function openChat() { $('chatBox').hidden = false; delete $('chatMsgs').dataset.sig; syncChat() }
 $('csFab').onclick = () => { if ($('chatBox').hidden) openChat(); else $('chatBox').hidden = true }
 document.querySelectorAll('.tpl button').forEach(b => { b.onclick = () => { $('chatInput').value = b.textContent; $('chatInput').focus() } })
-document.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { openChat(); $('chatInput').value = 'Saya mau beli ' + b.dataset.buy } })
 $('chatClose').onclick = () => { $('chatBox').hidden = true }
-$('chatForm').onsubmit = async e => {
+$('chatForm').onsubmit = once(async e => {
   e.preventDefault()
   const body = $('chatInput').value.trim()
   if (!body) return
@@ -762,7 +804,7 @@ $('chatForm').onsubmit = async e => {
   if (!r || !r.ok) return toast('Pesan gagal dikirim', 'err')
   $('chatInput').value = ''
   syncChat()
-}
+})
 let tick = 0
 setInterval(() => { tick++; if (!document.hidden && (!$('chatBox').hidden || tick % 5 === 0)) syncChat() }, 4000)
 /* tutorial animasi bersuara */
@@ -789,7 +831,7 @@ const result = (method, edit) => { const r = resultBlock({ email: method === 'ma
 const nav = n => '<div class="tnav">' + [...$('nav').children].map(x => '<span class="' + (x.dataset.n === n ? 'thit' : '') + '">' + x.innerHTML + '</span>').join('') + '</div>'
 const app = (top, items) => '<div class="card"><small>Contoh tampilan ' + top + '</small>' + items + '</div>'
 const SCENES = [
-  ['Daftar akun', 'Di halaman awal, tekan tab Daftar. Isi nama, email, dan password minimal 6 karakter, lalu tekan tombol Daftar.', () => '<div class="modes"><span class="mode">Masuk</span><span class="mode on">Daftar</span></div><div class="card"><label>Nama</label><input value="Budi"><label>Email</label><input value="budi@gmail.com"><label>Password</label><input type="password" value="rahasia"><span class="primary thit">Daftar</span></div>'],
+  ['Daftar akun', 'Tekan tombol Masuk atau Daftar di Beranda, lalu pilih tab Daftar. Isi nama, email, dan password minimal 6 karakter, lalu tekan tombol Daftar.', () => '<div class="modes"><span class="mode">Masuk</span><span class="mode on">Daftar</span></div><div class="card"><label>Nama</label><input value="Budi"><label>Email</label><input value="budi@gmail.com"><label>Password</label><input type="password" value="rahasia"><span class="primary thit">Daftar</span></div>'],
   ['Isi kredit', 'Kalau token masih nol, tekan ikon chat hijau di kanan bawah. Pilih Saya mau tambah kredit, lalu tekan Kirim. Tunggu admin menambahkan token.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0' }) + '<div class="card"><b>Chat dengan admin</b><div class="tpl"><button>Saya mau tambah kredit</button></div><input value="Saya mau tambah kredit"><span class="primary thit">Kirim</span></div>'],
   ['Buka menu Aktivasi', 'Setelah token masuk, tekan menu Aktivasi di bagian bawah layar.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '5' }) + nav('act')],
   ['Pilih mode Manual', 'Pilih Manual kalau mau mengaktifkan Pro di email kamu sendiri.', () => modes('#modeManual')],
@@ -800,7 +842,7 @@ const SCENES = [
   ['Cara Otomatis', 'Belum punya akun? Pilih Otomatis, atur jumlah akun dengan tombol plus atau minus, lalu tekan Generate. Satu akun memakai satu token. Jangan tutup halaman.', () => modes('#modeAuto') + copyOf($('autoCard'), c => hit(c, '#bgAuto'))],
   ['Salin email akun', 'Setelah selesai, tekan Salin di samping email akun baru.', () => result('auto', r => r.querySelector('.field button').classList.add('thit'))],
   ['Login di Alight Motion', 'Buka aplikasi Alight Motion, masuk ke Akun Saya, pilih Masuk dengan Email. Masukkan email yang diaktifkan, lalu tekan Login. Untuk email sendiri, buka link login yang dikirim ke email.', () => app('aplikasi Alight Motion', '<h2>Masuk dengan Email</h2><input value="email yang diaktifkan"><span class="primary thit">Login</span>')],
-  ['Cek riwayat', 'Akun yang berhasil bisa dilihat lagi lewat ikon Riwayat di bagian atas halaman.', () => copyOf(document.querySelector('.head'), c => { hit(c, '#histBtn'); c.querySelector('#adminBtn').remove() })],
+  ['Cek riwayat', 'Akun yang berhasil bisa dilihat lagi lewat ikon Riwayat di bagian atas halaman.', () => copyOf(document.querySelector('.head'), c => { hit(c, '#histBtn'); c.querySelector('#adminBtn').remove(); c.querySelector('#logoutBtn').remove() })],
 ]
 let tRun = 0
 const tts = window.speechSynthesis
@@ -852,7 +894,7 @@ $('tPlay').onclick = () => {
 /* tiga menu bawah */
 const home = $('v-manual')
 ;[...home.children].forEach(el => {
-  if (!el.dataset.t) el.dataset.t = el.matches('#broadcastBox,#memberBox,#noTokenCard') || el.querySelector('#tut,.faq,#revList') ? 'home' : 'act'
+  if (!el.dataset.t) el.dataset.t = el.matches('#downCard,#broadcastBox,#memberBox,#noTokenCard') || el.querySelector('#tut,.faq,#revList') ? 'home' : 'act'
 })
 home.prepend($('broadcastBox'))
 function setTab(t) {
@@ -863,18 +905,22 @@ function setTab(t) {
 document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => setTab(b.dataset.n) })
 function line(parent, tag, text) { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el }
 function renderExtra(j) {
+  if (ME) {
+  $('downCard').hidden = !j.status?.down
+  $('downText').textContent = j.status?.message || ''
   $('pName').textContent = ME.name || '(tanpa nama)'
   $('pMail').textContent = ME.email || ''
   $('pCred').textContent = ME.role === 'admin' ? '∞' : ME.tokens
   $('pRole').textContent = ME.role === 'admin' ? 'Admin' : 'Member'
   if (document.activeElement !== $('pNm') && !$('pNm').value) $('pNm').value = ME.name || ''
   if (ME.avatar) { $('pp').src = ME.avatar; $('pp').hidden = false }
+  }
   $('priceList').innerHTML = ''
   j.prices.forEach(p => {
     const d = document.createElement('div'); d.className = 'kvs'
     line(d, 'b', p.credit + ' kredit'); line(d, 'span', p.price)
     const b = line(d, 'button', 'Beli'); b.className = 'mini'
-    b.onclick = () => { openChat(); $('chatInput').value = 'Saya mau beli ' + p.credit + ' kredit (' + p.price + ')' }
+    b.onclick = () => { if (!ME) return needLogin(); openChat(); $('chatInput').value = 'Saya mau beli ' + p.credit + ' kredit (' + p.price + ')' }
     $('priceList').append(d)
   })
   if (!j.prices.length) line($('priceList'), 'p', 'Harga belum diatur. Chat admin.')
@@ -907,19 +953,19 @@ $('ppFile').onchange = () => {
   }
   img.src = URL.createObjectURL(f)
 }
-$('pSave').onclick = () => saveMe({ action: 'profile', name: $('pNm').value, avatar }, 'Profil disimpan')
-$('pPw').onclick = () => saveMe({ action: 'password', old: $('pOld').value, password: $('pNew').value }, 'Password diganti')
+$('pSave').onclick = once(() => saveMe({ action: 'profile', name: $('pNm').value, avatar }, 'Profil disimpan'))
+$('pPw').onclick = once(() => saveMe({ action: 'password', old: $('pOld').value, password: $('pNew').value }, 'Password diganti'))
 document.querySelectorAll('#stars button').forEach(b => { b.onclick = () => {
   stars = Number(b.dataset.s)
   document.querySelectorAll('#stars button').forEach(x => x.classList.toggle('on', Number(x.dataset.s) <= stars))
 } })
-$('rvSend').onclick = () => saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya')
+$('rvSend').onclick = once(() => saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya'))
 setTab('home')
 $('pOut').onclick = () => $('logoutBtn').click()
 $('adminBtn').onclick = () => { location.href = '/admin' }
 $('logoutBtn').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {})
-  location.replace('/login.html')
+  location.replace('/')
 }
 setMode('manual'); showStep(1); renderStats(); renderHistory()
 loadMe(); loadBroadcasts()

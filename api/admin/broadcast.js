@@ -1,4 +1,4 @@
-const { sb, requireAdmin, json } = require('../../lib/core')
+const { sb, getStatus, requireAdmin, json } = require('../../lib/core')
 
 module.exports = async (req, res) => {
   try {
@@ -6,17 +6,21 @@ module.exports = async (req, res) => {
     if (!admin) return
     const b = req.body || {}
     if (req.method === 'GET') {
-      const [items, price, reviews] = await Promise.all([
+      const [items, price, reviews, status] = await Promise.all([
         sb('/rest/v1/broadcasts?select=id,message,created_at&order=created_at.desc&limit=20'),
         sb('/rest/v1/settings?key=eq.prices&select=value'),
-        sb('/rest/v1/reviews?select=user_id,stars,body,users(name)&order=created_at.desc&limit=50')
+        sb('/rest/v1/reviews?select=user_id,stars,body,users(name)&order=created_at.desc&limit=50'),
+        getStatus()
       ])
-      return json(res, 200, { ok: true, items, prices: price[0]?.value || [], reviews })
+      return json(res, 200, { ok: true, items, prices: price[0]?.value || [], reviews, status })
     }
     if (req.method === 'DELETE') {
       const id = String(b.id || b.review || '')
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
       await sb(b.review ? `/rest/v1/reviews?user_id=eq.${id}` : `/rest/v1/broadcasts?id=eq.${id}`, { method: 'DELETE' })
+    } else if (typeof b.down === 'boolean') {
+      const message = String(b.message || '').trim().slice(0, 200) || 'Aktivasi sedang gangguan. Coba lagi nanti, token kamu aman.'
+      await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'status', value: { down: b.down, message } } })
     } else if (Array.isArray(b.prices)) {
       const value = b.prices.slice(0, 8).map(p => ({ credit: Math.floor(Number(p.credit)), price: String(p.price || '').trim().slice(0, 30) }))
       if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Isi jumlah kredit dan harga di setiap paket' })

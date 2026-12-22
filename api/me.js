@@ -1,9 +1,20 @@
-const { sb, count, requireUser, hashPassword, verifyPassword, json } = require('../lib/core')
+const { sb, getStatus, count, currentUser, requireUser, hashPassword, verifyPassword, json } = require('../lib/core')
 const upsert = (table, body) => sb('/rest/v1/' + table, { method: 'POST', prefer: 'resolution=merge-duplicates', body })
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   try {
+    // tamu (belum login) hanya boleh melihat data publik
+    if (req.method === 'GET' && !(await currentUser(req))) {
+      const safe = p => p.catch(e => { console.error(e.message); return [] })
+      const [all, [price], reviews, status] = await Promise.all([
+        count('/rest/v1/activations?select=id').catch(() => 0),
+        safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
+        safe(sb('/rest/v1/reviews?select=stars,body,users(name)&order=created_at.desc&limit=10')),
+        getStatus()
+      ])
+      return json(res, 200, { ok: true, user: null, stats: { total: 0, today: 0, all }, prices: price?.value || [], reviews, status })
+    }
     const u = await requireUser(req, res)
     if (!u) return
     const me = `/rest/v1/users?id=eq.${u.id}`
@@ -36,14 +47,15 @@ module.exports = async (req, res) => {
     const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
     const mine = `/rest/v1/activations?user_id=eq.${u.id}&select=id`
     const num = p => count(p).catch(e => { console.error(e.message); return 0 })
-    const [total, today, all, [profile], [price], reviews] = await Promise.all([
+    const [total, today, all, [profile], [price], reviews, status] = await Promise.all([
       num(mine),
       num(mine + '&created_at=gte.' + encodeURIComponent(day + 'T00:00:00+07:00')),
       num('/rest/v1/activations?select=id'), // gabungan semua akun
       safe(sb(me + '&select=name,avatar')),
       safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
-      safe(sb('/rest/v1/reviews?select=stars,body,users(name)&order=created_at.desc&limit=10'))
+      safe(sb('/rest/v1/reviews?select=stars,body,users(name)&order=created_at.desc&limit=10')),
+      getStatus()
     ])
-    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today, all } }, prices: price?.value || [], reviews })
+    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today, all } }, prices: price?.value || [], reviews, status })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }

@@ -140,3 +140,13 @@ create index if not exists token_logs_user_idx on public.token_logs (user_id, id
 alter table public.token_logs enable row level security;
 revoke all on public.token_logs from anon, authenticated;
 grant select, insert on public.token_logs to service_role;
+
+-- ===== BATAS PERCOBAAN (login dan chat tamu) =====
+create table if not exists public.rate_hits (
+  key text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists rate_hits_idx on public.rate_hits (key, created_at);
+alter table public.rate_hits enable row level security;
+revoke all on public.rate_hits from anon, authenticated;
+grant select, insert on public.rate_hits to service_role;

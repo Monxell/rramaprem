@@ -1,8 +1,36 @@
 {
-  "functions": { "api/admin/users.js": { "includeFiles": "lib/admin.html" } },
+  "functions": {
+    "api/admin/users.js": {
+      "includeFiles": "lib/admin.html"
+    },
+    "api/aktivasi.js": {
+      "maxDuration": 60
+    }
+  },
   "rewrites": [
-    { "source": "/admin", "destination": "/api/admin/users?page=1" },
-    { "source": "/admin.html", "destination": "/api/admin/users?page=1" },
-    { "source": "/login", "destination": "/login.html" }
+    {
+      "source": "/admin",
+      "destination": "/api/admin/users?page=1"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/api/admin/users?page=1"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/lib/(.*)",
+      "destination": "/404.html",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.sql",
+      "destination": "/404.html",
+      "permanent": false
+    }
   ]
 }

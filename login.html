@@ -175,7 +175,6 @@ body{min-height:100dvh}
     <input id="pw" type="password" required minlength="6" autocomplete="current-password">
     <button class="primary" id="go" type="submit">Masuk</button>
   </form>
-  <div class="msg" id="msg"></div>
 </div>
 <script>
 const $ = id => document.getElementById(id)
@@ -189,7 +188,6 @@ function setMode(m) {
   $('tReg').classList.toggle('on', m === 'reg')
   $('go').textContent = m === 'login' ? 'Masuk' : 'Daftar'
   $('pw').autocomplete = m === 'login' ? 'current-password' : 'new-password'
-  $('msg').className = 'msg'; $('msg').textContent = ''
 }
 $('tLogin').onclick = () => setMode('login')
 $('tReg').onclick = () => setMode('reg')
@@ -250,18 +248,20 @@ async function sync(){
 function open(){box.hidden=false;if(!el('csEmail').value)el('csEmail').value=el('email').value.trim();sync()}
 el('fab').onclick=()=>{box.hidden?open():box.hidden=true}
 box.querySelectorAll('.tpl button').forEach(b=>b.onclick=()=>{input.value=b.textContent;input.focus()})
-el('csForm').onsubmit=async e=>{
+el('csForm').onsubmit= once(async e=>{
   e.preventDefault()
   const body=input.value.trim(); if(!body)return
   const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guest:1,email:el('csEmail').value,body})}).catch(()=>null)
   const j=r?await r.json().catch(()=>({})):{}
   if(!r||!r.ok)return toast(j.message||'Pesan gagal dikirim','err')
   input.value=''; sync()
-}
+})
 const link=document.createElement('button')
 link.type='button';link.className='forgot';link.textContent='Lupa password?'
 link.onclick=()=>{open();input.value='Saya mau reset password'}
 el('go').after(link)
+const back=document.createElement('a');back.href='/';back.className='forgot';back.textContent='Kembali ke beranda';back.style.textAlign='center'
+link.after(back)
 setInterval(()=>{if(!box.hidden&&!document.hidden)sync()},5000)
 })()
 </script>

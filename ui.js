@@ -20,6 +20,19 @@
   document.head.append(css)
 
   const ICON = { ok: 'M5 12l5 5 9-10', err: 'M6 6l12 12M18 6L6 18', info: 'M12 8v5M12 17h.01' }
+  // cegah kirim dobel: tombol dikunci sampai prosesnya selesai
+  window.once = fn => {
+    let running = false
+    return async e => {
+      e?.preventDefault()
+      if (running) return
+      running = true
+      const b = e?.submitter || e?.currentTarget?.closest?.('button')
+      if (b) b.disabled = true
+      try { await fn(e) } finally { running = false; if (b) b.disabled = false }
+    }
+  }
+
   window.toast = (message, type = 'info') => {
     let box = document.getElementById('toasts')
     if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.append(box) }

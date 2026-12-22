@@ -1,5 +1,5 @@
 const crypto = require('crypto')
-const { sb, currentUser, json } = require('../lib/core')
+const { sb, currentUser, json, ip, tooMany, hit } = require('../lib/core')
 
 const UUID = /^[0-9a-f-]{36}$/i
 const mac = id => crypto.createHmac('sha256', process.env.SESSION_SECRET).update('guest:' + id).digest('hex')
@@ -41,11 +41,13 @@ module.exports = async (req, res) => {
         if (!row.guest_email.includes('@')) return json(res, 400, { ok: false, message: 'Isi email dulu' })
         // batas anti spam untuk tamu
         const since = new Date(Date.now() - 3600000).toISOString()
-        const recent = await sb(`/rest/v1/messages?user_id=is.null&from_admin=eq.false&created_at=gte.${since}&select=guest_id&limit=100`)
-        if (recent.length >= 100 || recent.filter(m => m.guest_id === id).length >= 15) {
+        const recent = await sb(`/rest/v1/messages?user_id=is.null&from_admin=eq.false&created_at=gte.${since}&select=guest_id&limit=500`)
+        const key = 'chat:' + ip(req)
+        if (recent.length >= 500 || recent.filter(m => m.guest_id === id).length >= 15 || await tooMany(key, 30, 60)) {
           return json(res, 429, { ok: false, message: 'Terlalu banyak pesan, coba lagi nanti' })
         }
       }
+      if (asGuest) await hit('chat:' + ip(req))
       await sb('/rest/v1/messages', { method: 'POST', body: row })
       return json(res, 200, { ok: true })
     }
