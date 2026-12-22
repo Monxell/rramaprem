@@ -1,30 +1,68 @@
-const { sb, requireUser, json } = require('../lib/core')
+const crypto = require('crypto')
+const { sb, currentUser, json } = require('../lib/core')
+
+const UUID = /^[0-9a-f-]{36}$/i
+const mac = id => crypto.createHmac('sha256', process.env.SESSION_SECRET).update('guest:' + id).digest('hex')
+
+// identitas tamu (belum login): cookie bertanda tangan
+function guestId(req, res) {
+  const m = (req.headers.cookie || '').match(/rr_guest=([0-9a-f-]{36})\.([0-9a-f]{64})/)
+  if (m && crypto.timingSafeEqual(Buffer.from(m[2]), Buffer.from(mac(m[1])))) return m[1]
+  const id = crypto.randomUUID()
+  res.setHeader('Set-Cookie', `rr_guest=${id}.${mac(id)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`)
+  return id
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   try {
-    const u = await requireUser(req, res)
-    if (!u) return
-    const isAdmin = u.role === 'admin'
-    const target = isAdmin ? String((req.method === 'POST' ? req.body?.user : req.query.user) || '') : u.id
-    if (target && !/^[0-9a-f-]{36}$/i.test(target)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
+    const post = req.method === 'POST'
+    const asGuest = post ? req.body?.guest : req.query.guest
+    const u = asGuest ? null : await currentUser(req)
+    if (!asGuest && (!u || u.banned)) return json(res, 401, { ok: false, message: 'Belum login' })
+    const isAdmin = u?.role === 'admin'
 
-    if (req.method === 'POST') {
+    // kolom pemilik percakapan: user_id (member) atau guest_id (tamu)
+    let col = 'user_id', id = u?.id
+    if (asGuest) { col = 'guest_id'; id = guestId(req, res) }
+    if (isAdmin) {
+      const t = String((post ? req.body?.user : req.query.user) || '')
+      col = t.startsWith('g:') ? 'guest_id' : 'user_id'
+      id = t.replace(/^g:/, '')
+      if (id && !UUID.test(id)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
+    }
+
+    if (post) {
       const body = String(req.body?.body || '').trim()
-      if (!target || !body || body.length > 500) return json(res, 400, { ok: false, message: 'Pesan kosong atau lebih dari 500 karakter' })
-      await sb('/rest/v1/messages', { method: 'POST', body: { user_id: target, from_admin: isAdmin, body } })
+      if (!id || !body || body.length > 500) return json(res, 400, { ok: false, message: 'Pesan kosong atau lebih dari 500 karakter' })
+      const row = { [col]: id, from_admin: isAdmin, body }
+      if (asGuest) {
+        row.guest_email = String(req.body?.email || '').trim().toLowerCase().slice(0, 100)
+        if (!row.guest_email.includes('@')) return json(res, 400, { ok: false, message: 'Isi email dulu' })
+        // batas anti spam untuk tamu
+        const since = new Date(Date.now() - 3600000).toISOString()
+        const recent = await sb(`/rest/v1/messages?user_id=is.null&from_admin=eq.false&created_at=gte.${since}&select=guest_id&limit=100`)
+        if (recent.length >= 100 || recent.filter(m => m.guest_id === id).length >= 15) {
+          return json(res, 429, { ok: false, message: 'Terlalu banyak pesan, coba lagi nanti' })
+        }
+      }
+      await sb('/rest/v1/messages', { method: 'POST', body: row })
       return json(res, 200, { ok: true })
     }
 
-    if (target) {
-      const rows = await sb(`/rest/v1/messages?user_id=eq.${target}&select=id,from_admin,body,created_at&order=id.desc&limit=100`)
+    if (id) {
+      const rows = await sb(`/rest/v1/messages?${col}=eq.${id}&select=id,from_admin,body,created_at&order=id.desc&limit=100`)
       return json(res, 200, { ok: true, items: rows.reverse() })
     }
 
-    // admin tanpa ?user: daftar percakapan, pesan terakhir per member
-    const rows = await sb('/rest/v1/messages?select=user_id,from_admin,body,created_at,users(email)&order=id.desc&limit=1000')
-    const seen = new Set()
-    const threads = rows.filter(m => !seen.has(m.user_id) && seen.add(m.user_id))
-    json(res, 200, { ok: true, threads })
+    const rows = await sb('/rest/v1/messages?select=user_id,guest_id,guest_email,from_admin,body,created_at,users(email)&order=id.desc&limit=1000')
+    const map = new Map()
+    for (const m of rows) {
+      const key = m.user_id || 'g:' + m.guest_id
+      if (!map.has(key)) map.set(key, { id: key, email: m.users?.email, from_admin: m.from_admin, body: m.body, created_at: m.created_at })
+      const t = map.get(key)
+      if (!t.email && m.guest_email) t.email = 'Tamu: ' + m.guest_email
+    }
+    json(res, 200, { ok: true, threads: [...map.values()] })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }

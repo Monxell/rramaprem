@@ -104,3 +104,11 @@ create index if not exists messages_user_idx on public.messages (user_id, id);
 alter table public.messages enable row level security;
 revoke all on public.messages from anon, authenticated;
 grant select, insert on public.messages to service_role;
+
+-- ===== CHAT TAMU (belum login) =====
+alter table public.messages alter column user_id drop not null;
+alter table public.messages add column if not exists guest_id uuid;
+alter table public.messages add column if not exists guest_email text;
+
+-- ===== NAMA MEMBER =====
+alter table public.users add column if not exists name text;

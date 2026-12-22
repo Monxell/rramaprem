@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     }
     const admin = await requireAdmin(req, res)
     if (!admin) return
-    const items = await sb('/rest/v1/users?select=id,email,role,tokens,banned,created_at&order=created_at.desc')
+    const items = await sb('/rest/v1/users?select=id,name,email,role,tokens,banned,created_at&order=created_at.desc')
     let stats = null
     try { stats = await sb('/rest/v1/rpc/admin_stats', { method: 'POST', body: {} }) } catch (e) { console.error(e.message) }
     json(res, 200, { ok: true, items, stats })

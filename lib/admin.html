@@ -179,7 +179,7 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 </section>
 
 <section class="view card" id="v-mem"><h2>Daftar member</h2>
-<input type="search" id="search" placeholder="Cari email...">
+<input type="search" id="search" placeholder="Cari nama atau email...">
 <div class="chips"><button class="mini on" data-f="all">Semua</button><button class="mini" data-f="on">Aktif</button><button class="mini" data-f="ban">Banned</button><button class="mini" data-f="empty">0 token</button></div>
 <div id="users"></div></section>
 
@@ -206,7 +206,7 @@ async function api(path,body){
 function renderUsers(){
   const q=$('search').value.trim().toLowerCase()
   const f={all:()=>true,on:u=>!u.banned,ban:u=>u.banned,empty:u=>u.role!=='admin'&&!u.tokens}[filter]
-  $('users').innerHTML=USERS.filter(u=>u.email.includes(q)&&f(u)).map(u=>`<div class="item"><div><b>${esc(u.email)}</b>${u.role==='admin'?'<span class="tag">admin</span>':''}<span class="tag ${u.banned?'bad':'ok'}">${u.banned?'banned':'aktif'}</span></div>
+  $('users').innerHTML=USERS.filter(u=>(u.email+' '+(u.name||'').toLowerCase()).includes(q)&&f(u)).map(u=>`<div class="item"><div><b>${esc(u.name||'(tanpa nama)')}</b><small>${esc(u.email)}</small><br>${u.role==='admin'?'<span class="tag">admin</span>':''}<span class="tag ${u.banned?'bad':'ok'}">${u.banned?'banned':'aktif'}</span></div>
 <small>Token: <b>${u.tokens}</b> · daftar ${new Date(u.created_at).toLocaleDateString('id-ID')}</small>
 <div class="row"><input type="number" min="1" value="1" class="amt" id="amt-${u.id}"><button data-act="add" data-id="${u.id}">+ Token</button><button data-act="sub" data-id="${u.id}">− Token</button><button data-act="reset" data-id="${u.id}">Reset password</button>${u.role==='admin'?'':`<button class="${u.banned?'':'danger'}" data-act="${u.banned?'unban':'ban'}" data-id="${u.id}">${u.banned?'Unban':'Ban'}</button>`}</div></div>`).join('')||'<p class="empty">Tidak ada member.</p>'
 }
@@ -246,11 +246,11 @@ let room=null,THREADS=[]
 async function syncChat(){
   if(room){const id=room,j=await api('/api/chat?user='+id);if(room===id)drawBubbles($('thread'),j.items,true);return}
   THREADS=(await api('/api/chat')).threads
-  $('threads').innerHTML=THREADS.map(m=>`<div class="item" data-u="${m.user_id}"><b>${esc(m.users?.email)}</b>${m.from_admin?'':'<span class="tag bad">belum dibalas</span>'}<div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('id-ID')}</small></div>`).join('')||'<p class="empty">Belum ada chat.</p>'
+  $('threads').innerHTML=THREADS.map(m=>`<div class="item" data-u="${m.id}"><b>${esc(m.email)}</b>${m.from_admin?'':'<span class="tag bad">belum dibalas</span>'}<div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('id-ID')}</small></div>`).join('')||'<p class="empty">Belum ada chat.</p>'
 }
 function showRoom(id){
   room=id;$('room').hidden=!id;$('threads').hidden=!!id
-  $('chatTitle').textContent=id?THREADS.find(m=>m.user_id===id)?.users?.email:'Chat member'
+  $('chatTitle').textContent=id?THREADS.find(m=>m.id===id)?.email:'Chat member'
   delete $('thread').dataset.sig;$('thread').innerHTML='';syncChat().catch(e=>alert(e.message))
 }
 $('threads').onclick=e=>{const el=e.target.closest('[data-u]');if(el)showRoom(el.dataset.u)}
