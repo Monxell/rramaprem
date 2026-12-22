@@ -23,6 +23,14 @@ module.exports = async (req, res) => {
       const logs = await sb(`/rest/v1/token_logs?user_id=eq.${h}&select=delta,balance,reason,created_at&order=id.desc&limit=30`)
       return json(res, 200, { ok: true, logs })
     }
+    // cari akun hasil aktivasi lewat email akun atau order ID
+    const q = String(req.query.find || '').replace(/[^A-Za-z0-9@._+-]/g, '').slice(0, 100)
+    if (req.query.find !== undefined) {
+      if (q.length < 3) return json(res, 400, { ok: false, message: 'Ketik minimal 3 karakter' })
+      const like = encodeURIComponent('*' + q + '*')
+      const found = await sb(`/rest/v1/account_history?or=(email.ilike.${like},order_id.ilike.${like})&select=email,order_id,valid_until,method,created_at,users(name,email)&order=id.desc&limit=30`)
+      return json(res, 200, { ok: true, found })
+    }
     const items = await sb('/rest/v1/users?select=id,name,email,role,tokens,banned,created_at&order=created_at.desc')
     let stats = null
     try { stats = await sb('/rest/v1/rpc/admin_stats', { method: 'POST', body: {} }) } catch (e) { console.error(e.message) }

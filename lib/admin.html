@@ -225,7 +225,9 @@ input,textarea,select{font-size:16px!important}
 <div class="card"><h2>Aktivasi 7 hari</h2><div class="bars" id="bars"></div></div>
 </section>
 
-<section class="view card" id="v-mem"><h2>Daftar member</h2>
+<section class="view card" id="v-mem"><h2>Cari akun aktivasi</h2>
+<form id="findForm"><input type="search" id="findQ" placeholder="Order ID atau email akun..."><button class="mini">Cari</button></form>
+<div id="findRes"></div><h2>Daftar member</h2>
 <input type="search" id="search" placeholder="Cari nama atau email...">
 <select id="sort" aria-label="Urutkan"><option value="new">Terbaru daftar</option><option value="old">Terlama daftar</option><option value="low">Token paling sedikit</option><option value="high">Token paling banyak</option><option value="name">Nama A–Z</option></select>
 <div class="chips"><button class="mini on" data-f="all">Semua</button><button class="mini" data-f="on">Aktif</button><button class="mini" data-f="ban">Banned</button><button class="mini" data-f="empty">0 token</button></div>
@@ -396,6 +398,12 @@ $('priceSave').onclick= once(async()=>{
   if(rows.some(x=>!x.credit||!x.price))return toast('Lengkapi jumlah kredit dan harga di setiap baris','err')
   const prices=rows.sort((a,b)=>a.credit-b.credit).map(x=>({credit:Number(x.credit),price:'Rp'+x.price}))
   try{await api('/api/admin/broadcast',{prices});priceDirty=false;drawPrices(prices);toast('Harga disimpan','ok')}catch(err){toast(err.message,'err')}
+})
+$('findForm').onsubmit=once(async()=>{
+  const q=$('findQ').value.trim();if(q.length<3)return toast('Ketik minimal 3 karakter','err')
+  try{const j=await api('/api/admin/users?find='+encodeURIComponent(q))
+    $('findRes').innerHTML=j.found.map(x=>`<div class="item"><b>${esc(x.email)}</b><small>order ${esc(x.order_id||'-')} · ${x.method==='auto'?'auto':'manual'} · s/d ${esc(x.valid_until||'-')}</small><br><small>Member: ${esc(x.users?.name||'(tanpa nama)')} (${esc(x.users?.email)}) · ${new Date(x.created_at).toLocaleString('id-ID')}</small></div>`).join('')||'<p class="empty">Tidak ditemukan.</p>'
+  }catch(e){toast(e.message,'err')}
 })
 $('search').oninput=()=>{page=1;renderUsers()}
 $('bcSend').onclick= once(async()=>{

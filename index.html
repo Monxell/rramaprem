@@ -254,9 +254,31 @@ input,textarea,select{font-size:16px!important}
 .genlog li.run::before,.spin{content:"";display:inline-block;width:11px;height:11px;margin-top:3px;border:2px solid var(--line);border-top-color:var(--ok);border-radius:50%;animation:spin .8s linear infinite}
 .genlog li span{flex:1;overflow-wrap:anywhere}
 .genlog li small{color:var(--dim)}
+.logbox{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card2);padding:12px 14px;text-align:left}
+.logbox>b{display:block;font-size:13px}
+.logbox .genlog{margin:8px 0 0;max-height:190px;overflow-y:auto}
+.logbox .genlog:empty::after{content:"Belum ada proses. Log muncul di sini setelah tombol ditekan.";font-size:12px;color:var(--dim)}
+/* log: urut ke bawah, gaya garis waktu */
+.logbox .genlog{list-style:none;padding:0;border:0;scroll-behavior:smooth}
+.logbox .genlog li{position:relative;display:flex;gap:10px;align-items:flex-start;padding:8px 0;margin:0;border:0;font-size:13px;line-height:1.4;animation:rise .3s both}
+.logbox .genlog li::before{content:"";flex:none;box-sizing:border-box;width:18px;height:18px;margin:0;border-radius:50%;display:grid;place-items:center;font:800 11px var(--ui);z-index:1}
+.logbox .genlog li.run::before{border:2px solid var(--line);border-top-color:var(--ok)}
+.logbox .genlog li.ok::before{content:"✓";border:0;background:var(--ok);color:#0a0a0e}
+.logbox .genlog li.err::before{content:"✕";border:0;background:var(--err);color:#0a0a0e}
+.logbox .genlog li:not(:last-child)::after{content:"";position:absolute;left:8px;top:28px;bottom:-6px;width:2px;background:var(--line)}
+.logbox .genlog li span{flex:1;min-width:0;word-break:break-word}
+.logbox .genlog li small{flex:none;font:600 11px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+#payBox{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7);overflow:auto}
+#payBox[hidden]{display:none}
+#payBox .card{width:100%;max-width:340px;text-align:center}
+#payQr{width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:16px;padding:8px;margin:10px auto;display:block}
+#payTotal{font-size:20px}
+.payrow{display:flex;justify-content:space-between;margin-top:10px}
 </style>
 </head>
 <body style="visibility:hidden">
+<div id="payBox" hidden><div class="card"><h2 id="payTitle"></h2><img id="payQr" alt="Kode QRIS pembayaran"><p>Bayar tepat <b id="payTotal"></b></p><p class="hint" id="payInfo"></p>
+<button class="primary" id="payCheck" type="button">Saya sudah bayar</button><div class="payrow"><button class="mini" id="payCancel" type="button">Batalkan tagihan</button><button class="mini" id="payClose" type="button">Tutup</button></div></div></div>
 <button id="csFab" type="button" aria-label="Chat dengan admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z"/></svg><i id="csDot" hidden></i></button>
 <div id="chatBox" hidden><div class="row" style="justify-content:space-between"><b>Chat dengan admin</b><button class="mini" id="chatClose" type="button">Tutup</button></div><div class="bubs" id="chatMsgs"></div><div class="tpl"><button type="button">Saya mau tambah kredit</button><button type="button">Saya mau reset password</button><button type="button">Aktivasi saya gagal</button><button type="button">Berapa harga kredit?</button></div><form class="send" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Tulis pesan..." autocomplete="off"><button class="mini">Kirim</button></form></div>
 <div class="wrap">
@@ -287,7 +309,7 @@ input,textarea,select{font-size:16px!important}
     <div class="card" id="lowCard" data-t="home" hidden><b id="lowText"></b><p class="hint">Isi lagi sebelum habis supaya aktivasi tidak terhenti.</p><button class="primary" id="lowBtn" type="button">Lihat harga kredit</button></div>
     <div class="card" id="noTokenCard" hidden>
       <h2>Token kamu belum ada</h2>
-      <p class="hint">Isi token dulu. Tekan ikon chat di kanan bawah untuk menghubungi admin.</p>
+      <p class="hint">Beli kredit lewat QRIS, token masuk otomatis.</p><button class="primary" id="buyBtn" type="button">Beli kredit</button>
     </div>
     <div class="card" id="broadcastBox" hidden>
       <div class="row" style="justify-content:space-between"><b>Pengumuman</b><button class="mini" id="bcHide" type="button">Sembunyikan</button></div>
@@ -327,6 +349,7 @@ input,textarea,select{font-size:16px!important}
         <label for="lk">Link verifikasi</label>
         <input id="lk" type="text" placeholder="https://... atau oobCode">
         <button class="primary" id="b3">Verifikasi</button>
+        <div class="logbox"><b>Log proses</b><ul id="manLog" class="genlog" aria-live="polite"></ul></div>
         <button class="ghost" id="b2">Kembali</button>
         <div class="msg" id="m2"></div>
       </div>
@@ -348,7 +371,7 @@ input,textarea,select{font-size:16px!important}
         <div class="qty"><button id="qMinus" aria-label="Kurangi">&minus;</button><output id="qOut">1</output><button id="qPlus" aria-label="Tambah">+</button></div>
 
         <button class="primary" id="bgAuto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate 1 Akun Pro</button>
-        <ul id="genLog" class="genlog keep" aria-live="polite" hidden></ul>
+        <div class="logbox"><b>Log proses</b><ul id="genLog" class="genlog" aria-live="polite"></ul></div>
         <div class="msg" id="mgAuto"></div>
       </div>
 
@@ -538,15 +561,18 @@ $('b3').onclick = once(async () => {
   const raw = $('lk').value.trim()
   if (!raw) return say('m2', 'Link kosong', 0)
   const b = $('b3'); busy(b, true, 'Memverifikasi...')
+  $('manLog').replaceChildren()
+  const done = logStep('Cek token dan verifikasi link (bisa 5-25 detik)...', 'manLog')
   try {
     const j = await activate('verify-link', { email: $('w-em').textContent, magicLink: raw, customOrderId: randOrderId() })
     if (j.ok && j.premiumActive) {
+      done(true, 'Verifikasi berhasil')
       const u = j.userData || {}
       $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil }, 'manual'))
       saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual' })
       showStep(1); showView('result'); loadMe()
-    } else { say('m2', j.message || j.error || 'Verifikasi gagal', 0) }
-  } catch (e) { say('m2', 'server gak nyambung: ' + e.message, 0) }
+    } else { done(false, j.message || j.error || 'Verifikasi gagal'); say('m2', j.message || j.error || 'Verifikasi gagal', 0); loadMe() }
+  } catch (e) { done(false, 'server gak nyambung'); say('m2', 'server gak nyambung: ' + e.message, 0) }
   busy(b, false, 'Verifikasi')
 })
 
@@ -567,9 +593,12 @@ setQty(1)
 
 function resultNote(txt, ok) { const m = document.createElement('div'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = txt; return m }
 // satu baris log per tahap; detiknya berjalan selama tahap itu belum selesai
-function logStep(text) {
+function logStep(text, id = 'genLog') {
   const li = document.createElement('li'), t = document.createElement('span'), time = document.createElement('small')
-  li.className = 'run'; t.textContent = text; li.append(t, time); $('genLog').append(li)
+  li.className = 'run'; t.textContent = text; li.append(t, time); $(id).append(li)
+  // yang terbaru ada di bawah: geser isi kotaknya, halaman hanya digeser saat baris pertama
+  const ul = $(id); ul.scrollTop = ul.scrollHeight
+  if (ul.children.length === 1) ul.closest('.logbox').scrollIntoView({ block: 'center', behavior: 'smooth' })
   const start = Date.now(), tick = () => time.textContent = Math.round((Date.now() - start) / 1000) + ' dtk'
   tick(); const timer = setInterval(tick, 1000)
   return (ok, msg) => { clearInterval(timer); tick(); li.className = ok ? 'ok' : 'err'; if (msg) t.textContent = msg }
@@ -579,15 +608,15 @@ async function generate(btn) {
   const total = qty
   const box = $('resultBox')
   box.replaceChildren()
-  $('genLog').replaceChildren(); $('genLog').hidden = false
+  $('genLog').replaceChildren()
   // tombol langsung berubah begitu ditekan, sebelum menunggu server
-  busy(btn, true, '<i class="spin"></i> Memproses...')
+  busy(btn, true, 'Memproses...')
   $('qMinus').disabled = $('qPlus').disabled = true
   let okCount = 0
   for (let i = 1; i <= total; i++) {
     const label = total > 1 ? 'Akun ' + i + '/' + total + ': ' : ''
     const customOrderId = randOrderId()
-    const done = logStep(label + 'membuat akun (biasanya 5-25 detik)...')
+    const done = logStep(label + 'cek token dan buat akun (bisa 5-25 detik)...')
     try {
       const j = await activate('am/generate', { customOrderId })
       if (j.ok && j.success) {
@@ -695,7 +724,8 @@ async function renderHistory() {
     line(item, 'b', x.email || '-')
     line(item, 'small', 'order ' + (x.orderId || '-') + ' · ' + (x.method === 'auto' ? 'auto' : 'manual') + (x.local ? ' · hanya di HP ini' : ''))
     line(item, 'small', 'berlaku s/d ' + (x.validUntil || '-') + ' · ' + new Date(x.at).toLocaleString('id-ID')).style.display = 'block'
-    item.append(copyBtn(x.email || ''))
+    const salin = copyBtn(x.email || ''); salin.textContent = 'Salin email'; salin.style.marginTop = '8px'
+    item.append(salin)
     box.append(item)
   })
   if (!j) return
@@ -719,11 +749,56 @@ $('clearHist').onclick = once(async () => {
 /* member: token, pengumuman, keluar */
 let ME = null
 // token dipotong dan dikembalikan oleh server
+// peringatan kalau halaman mau ditutup saat aktivasi masih berjalan
+let activating = 0
+addEventListener('beforeunload', e => { if (activating) { e.preventDefault(); e.returnValue = '' } })
 async function activate(path, data) {
+  activating++
+  try {
   const r = await fetch('/api/aktivasi', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, data }) })
   const j = await r.json()
   return r.ok ? j : { ...j, ok: false, stop: true }
+  } finally { activating-- }
 }
+function showPrices() { setTab('me'); const d = $('priceList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+/* bayar QRIS */
+let payTimer = null
+function closePay() { clearTimeout(payTimer); payTimer = null; $('payBox').hidden = true }
+function showPay(pay, sandbox) {
+  $('payBox').hidden = false
+  $('payTitle').textContent = pay.credit + ' kredit'
+  $('payQr').src = pay.qris
+  $('payTotal').textContent = 'Rp' + pay.total.toLocaleString('id-ID')
+  $('payInfo').textContent = (sandbox ? 'MODE UJI: token tidak akan ditambah. ' : '') + 'Bayar sebelum ' + new Date(pay.expired).toLocaleTimeString('id-ID') + '. Status dicek otomatis.'
+}
+function payResult(j) {
+  if (j.state === 'pending') return
+  closePay()
+  if (j.state === 'paid') { toast('Pembayaran masuk, ' + j.credit + ' kredit ditambahkan', 'ok'); loadMe() }
+  else if (j.state === 'expired') toast('Tagihan kedaluwarsa, buat tagihan baru', 'err')
+  else if (j.state === 'cancelled') toast('Tagihan dibatalkan')
+  else if (j.state === 'sandbox') toast('Simulasi berhasil. Mode uji tidak menambah token')
+}
+async function bayar(action, credit, silent) {
+  const r = await fetch('/api/bayar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, credit }) }).catch(() => null)
+  const j = r ? await r.json().catch(() => ({})) : {}
+  if (!r?.ok) { if (!silent) toast(j.message || 'Pembayaran gagal diproses', 'err'); return j }
+  if (action === 'create' && j.pay) { showPay(j.pay, j.sandbox); pollPay() } else payResult(j)
+  return j
+}
+function pollPay() {
+  clearTimeout(payTimer)
+  payTimer = setTimeout(async () => {
+    const j = document.hidden ? {} : await bayar('check', 0, true)
+    if (!$('payBox').hidden && (!j.state || j.state === 'pending')) pollPay()
+  }, 4000)
+}
+$('payClose').onclick = closePay
+$('payCheck').onclick = once(async () => { const j = await bayar('check'); if (j.state === 'pending') toast('Belum ada pembayaran masuk') })
+$('payCancel').onclick = once(async () => { await bayar('cancel') })
+// pembayaran yang selesai saat web ditutup tetap dimasukkan begitu member membuka web lagi
+let paySwept = false
+function sweepPay() { if (!paySwept && ME && ME.role !== 'admin') { paySwept = true; bayar('check', 0, true) } }
 function renderMe() {
   const isAdmin = ME.role === 'admin'
   $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
@@ -731,7 +806,7 @@ function renderMe() {
   $('adminBtn').hidden = !isAdmin
   $('lowCard').hidden = isAdmin || !(ME.tokens > 0 && ME.tokens <= 2)
   $('lowText').textContent = 'Token kamu tinggal ' + ME.tokens
-  $('lowBtn').onclick = () => { setTab('me'); const d = $('priceList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+  $('lowBtn').onclick = $('buyBtn').onclick = showPrices
   $('csFab').style.display = isAdmin ? 'none' : 'grid'
 }
 // tamu: halaman bisa dilihat, masuk/daftar baru diminta saat mau aktivasi
@@ -768,7 +843,7 @@ async function loadMe() {
   ME = j.user
   if (!ME) { renderGuest(j); document.body.style.visibility = 'visible'; return }
   renderStats()
-  renderMe(); renderExtra(j)
+  renderMe(); renderExtra(j); sweepPay()
   document.body.style.visibility = 'visible'
 }
 async function loadBroadcasts() {
@@ -792,7 +867,7 @@ document.addEventListener('click', e => {
   if (!$('downCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); return toast($('downText').textContent, 'err') }
   if (ME.tokens > 0) return
   e.preventDefault(); e.stopImmediatePropagation()
-  openChat()
+  showPrices()
 }, true)
 function drawBubbles(box, items, mine) {
   const sig = box.dataset.sig, now = items.length ? String(items[items.length - 1].id) : '0'
@@ -837,7 +912,7 @@ function copyOf(el, edit) {
   c.hidden = false
   c.querySelectorAll('[hidden]').forEach(x => { if (!x.classList.contains('keep')) x.hidden = false })
   c.querySelectorAll('input').forEach(x => x.setAttribute('value', x.value = ''))
-  c.querySelectorAll('.msg').forEach(x => x.remove())
+  c.querySelectorAll('.msg,.logbox').forEach(x => x.remove())
   if (edit) edit(c)
   ;[c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'))
   return c.outerHTML
@@ -855,7 +930,7 @@ const nav = n => '<div class="tnav">' + [...$('nav').children].map(x => '<span c
 const app = (top, items) => '<div class="card"><small>Contoh tampilan ' + top + '</small>' + items + '</div>'
 const SCENES = [
   ['Daftar akun', 'Tekan tombol Masuk atau Daftar di Beranda, lalu pilih tab Daftar. Isi nama, email, dan password minimal 6 karakter, lalu tekan tombol Daftar.', () => '<div class="modes"><span class="mode">Masuk</span><span class="mode on">Daftar</span></div><div class="card"><label>Nama</label><input value="Budi"><label>Email</label><input value="budi@gmail.com"><label>Password</label><input type="password" value="rahasia"><span class="primary thit">Daftar</span></div>'],
-  ['Isi kredit', 'Kalau token masih nol, tekan ikon chat hijau di kanan bawah. Pilih Saya mau tambah kredit, lalu tekan Kirim. Tunggu admin menambahkan token.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0' }) + '<div class="card"><b>Chat dengan admin</b><div class="tpl"><button>Saya mau tambah kredit</button></div><input value="Saya mau tambah kredit"><span class="primary thit">Kirim</span></div>'],
+  ['Isi kredit', 'Kalau token masih nol, buka menu Profil, pilih Harga kredit, lalu tekan Beli. Bayar lewat QRIS sesuai nominal yang tampil. Token masuk otomatis.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0' }) + '<div class="card"><b>Harga kredit</b><p class="hint">Pilih paket kredit</p><span class="primary thit">Beli</span></div>'],
   ['Buka menu Aktivasi', 'Setelah token masuk, tekan menu Aktivasi di bagian bawah layar.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '5' }) + nav('act')],
   ['Pilih mode Manual', 'Pilih Manual kalau mau mengaktifkan Pro di email kamu sendiri.', () => modes('#modeManual')],
   ['Isi email kamu', 'Ketik email Alight Motion kamu dengan benar, lalu tekan Kirim Magic Link. Tunggu sampai muncul tulisan link terkirim.', () => manual(1, c => { fill(c, '#em', 'kamu@gmail.com'); hit(c, '#b1') })],
@@ -943,7 +1018,7 @@ function renderExtra(j) {
     const d = document.createElement('div'); d.className = 'kvs'
     line(d, 'b', p.credit + ' kredit'); line(d, 'span', p.price)
     const b = line(d, 'button', 'Beli'); b.className = 'mini'
-    b.onclick = () => { if (!ME) return needLogin(); openChat(); $('chatInput').value = 'Saya mau beli ' + p.credit + ' kredit (' + p.price + ')' }
+    b.onclick = once(async () => { if (!ME) return needLogin(); await bayar('create', p.credit) })
     $('priceList').append(d)
   })
   if (!j.prices.length) line($('priceList'), 'p', 'Harga belum diatur. Chat admin.')

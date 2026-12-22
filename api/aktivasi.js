@@ -11,13 +11,13 @@ module.exports = async (req, res) => {
     const { path, data } = req.body || {}
     if (!Object.hasOwn(PATHS, path)) return json(res, 400, { ok: false, message: 'Aksi tidak dikenal' })
     const admin = u.role === 'admin'
-    let tokens = null
+    let tokens = null, used
     if (!admin) {
       const status = await getStatus()
       if (status.down) return json(res, 503, { ok: false, message: status.message })
       tokens = await sb('/rest/v1/rpc/consume_token', { method: 'POST', body: { uid: u.id } })
       if (tokens === null || tokens === undefined) return json(res, 402, { ok: false, message: 'Token kamu habis. Isi token dulu lewat WA admin 087797745709.' })
-      await logToken(u.id, -1, tokens, 'Dipakai aktivasi')
+      used = logToken(u.id, -1, tokens, 'Dipakai aktivasi') // dicatat sambil proxy berjalan
     }
     let j, good = false
     try {
@@ -28,6 +28,7 @@ module.exports = async (req, res) => {
       j = await r.json()
       good = !!PATHS[path](j)
     } catch (e) { console.error(e.message); j = { ok: false, message: 'server aktivasi gak nyambung' } }
+    await used
     if (good) {
       // simpan akunnya; gagal menyimpan tidak membatalkan aktivasi
       const a = path === 'am/generate' ? j : j.userData || {}

@@ -168,3 +168,39 @@ create index if not exists account_history_user_idx on public.account_history (u
 alter table public.account_history enable row level security;
 revoke all on public.account_history from anon, authenticated;
 grant select, insert, delete on public.account_history to service_role;
+
+-- ===== PEMBAYARAN QRIS (ForcePay) =====
+create table if not exists public.payments (
+  invoice_id text primary key,
+  user_id uuid not null references public.users(id) on delete cascade,
+  credit integer not null check (credit > 0),
+  amount integer not null check (amount > 0),
+  total integer not null,
+  qris_image text,
+  expired_at timestamptz,
+  status text not null default 'pending',
+  created_at timestamptz not null default now(),
+  paid_at timestamptz
+);
+-- satu member hanya boleh punya satu tagihan yang menunggu
+create unique index if not exists payments_one_pending on public.payments (user_id) where status = 'pending';
+alter table public.payments enable row level security;
+revoke all on public.payments from anon, authenticated;
+grant select, insert, update on public.payments to service_role;
+
+-- tandai lunas dan tambah token dalam satu transaksi, jadi tidak bisa masuk dua kali
+create or replace function public.settle_payment(inv text)
+returns integer language plpgsql as $$
+declare p record; t integer;
+begin
+  update public.payments set status = 'paid', paid_at = now()
+  where invoice_id = inv and status <> 'paid'
+  returning user_id, credit into p;
+  if not found then return null; end if;
+  update public.users set tokens = tokens + p.credit where id = p.user_id returning tokens into t;
+  insert into public.token_logs (user_id, delta, balance, reason)
+  values (p.user_id, p.credit, t, 'Beli ' || p.credit || ' kredit (QRIS)');
+  return t;
+end $$;
+revoke execute on function public.settle_payment(text) from public, anon, authenticated;
+grant execute on function public.settle_payment(text) to service_role;
