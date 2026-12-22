@@ -1,6 +1,8 @@
 {
+  "functions": { "api/admin/users.js": { "includeFiles": "lib/admin.html" } },
   "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/admin", "destination": "/api/admin/users?page=1" },
+    { "source": "/admin.html", "destination": "/api/admin/users?page=1" },
     { "source": "/login", "destination": "/login.html" }
   ]
 }

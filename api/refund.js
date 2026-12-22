@@ -5,6 +5,7 @@ module.exports = async (req, res) => {
   try {
     const u = await requireUser(req, res)
     if (!u) return
+    await sb('/rest/v1/rpc/remove_last_activation', { method: 'POST', body: { uid: u.id } }).catch(e => console.error(e.message))
     if (u.role === 'admin') return json(res, 200, { ok: true })
     const tokens = await sb('/rest/v1/rpc/add_tokens', { method: 'POST', body: { uid: u.id, delta: 1 } })
     json(res, 200, { ok: true, tokens })
