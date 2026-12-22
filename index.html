@@ -302,6 +302,17 @@ input,textarea,select{font-size:16px!important}
 .faq[open]:not(.closing) summary::after{transform:rotate(225deg)}
 .hprice summary::after,.faq summary::after,.prow .chev{transition:transform .36s cubic-bezier(.32,.72,0,1)}
 .packs .pbuy button:disabled{opacity:.55;cursor:wait}
+button.ghost:disabled{opacity:.55;cursor:default}
+#pasteBtn{border-radius:16px;padding:0 18px;flex:none}
+#lk{min-width:0}
+.swrow{display:flex;align-items:center;gap:14px;margin:0;padding:16px 0;font:700 14px var(--ui);color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+.swrow span{flex:1;min-width:0}
+.swrow small{display:block;font:500 12px var(--ui);color:var(--dim)}
+.swrow input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;margin:0;padding:3px;border-radius:99px;border:0;background:var(--line);cursor:pointer;transition:background-color .25s}
+.swrow input::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s}
+.swrow input:checked{background:var(--ok)}
+.swrow input:checked::before{transform:translateX(18px)}
+.swrow input:focus-visible{outline:2px solid var(--dim);outline-offset:2px}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -378,9 +389,10 @@ input,textarea,select{font-size:16px!important}
         <h2>Tempel tautan</h2>
         <p class="hint">Link terkirim ke <b id="w-em">-</b>. Salin link dari email, lalu tempel di sini.</p>
         <label for="lk">Link verifikasi</label>
-        <input id="lk" type="text" placeholder="https://... atau oobCode">
+        <div class="send" style="margin:0 0 12px"><input id="lk" type="text" placeholder="https://... atau oobCode"><button class="mini" id="pasteBtn" type="button">Tempel</button></div>
         <button class="primary" id="b3">Verifikasi</button>
         <div class="logbox"><b>Log proses</b><ul id="manLog" class="genlog" aria-live="polite"></ul></div>
+        <button class="ghost" id="reBtn" type="button">Kirim ulang link</button>
         <button class="ghost" id="b2">Kembali</button>
         <div class="msg" id="m2"></div>
       </div>
@@ -398,7 +410,7 @@ input,textarea,select{font-size:16px!important}
 
       <div class="acc" style="margin-top:0">
         <h2 style="font-size:16px">Jumlah akun (1-5)</h2>
-        <p class="hint">Akun dibuat satu per satu, tunggu sampai selesai.</p>
+        <p class="hint">Akun dibuat satu per satu, tunggu sampai selesai.<span id="qMax"></span></p>
         <div class="qty"><button id="qMinus" aria-label="Kurangi">&minus;</button><output id="qOut">1</output><button id="qPlus" aria-label="Tambah">+</button></div>
 
         <button class="primary" id="bgAuto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate 1 Akun Pro</button>
@@ -441,6 +453,7 @@ input,textarea,select{font-size:16px!important}
       <div class="ptitle">Lainnya</div>
       <div class="card plist">
         <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
+        <label class="swrow" for="liteSw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Mode ringan<small>Matikan animasi kalau HP patah-patah</small></span><input type="checkbox" role="switch" id="liteSw"></label>
         <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
       </div>
     </div>
@@ -491,7 +504,9 @@ input,textarea,select{font-size:16px!important}
       <button class="mini back">Kembali</button>
       <h1>Riwayat</h1>
       <p class="sub">Akun yang berhasil diaktivasi, tersimpan di akun kamu.</p>
+      <input id="histSearch" type="search" placeholder="Cari email atau order ID" aria-label="Cari riwayat">
       <div id="hist"></div>
+      <div class="empty" id="histNone" hidden>Tidak ada riwayat yang cocok.</div>
       <button class="ghost" id="clearHist">Hapus riwayat akun</button>
     </div>
     <div class="card"><h2>Riwayat token</h2><div id="tokHist"></div></div>
@@ -537,6 +552,14 @@ const setTheme = t => { document.documentElement.dataset.theme = t; try { localS
 try { setTheme(localStorage.getItem('am-theme') || 'dark') } catch { setTheme('dark') }
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')
 
+/* mode ringan */
+$('liteSw').checked = 'lite' in document.documentElement.dataset
+$('liteSw').onchange = () => {
+  const on = $('liteSw').checked
+  document.documentElement.toggleAttribute('data-lite', on)
+  try { on ? localStorage.setItem('am-lite', '1') : localStorage.removeItem('am-lite') } catch {}
+}
+
 /* mode & steps */
 let mode = 'manual'
 let step = 1
@@ -579,12 +602,58 @@ $('b1').onclick = async () => {
   const b = $('b1'); busy(b, true, 'Mengirim...')
   try {
     const j = await post('send-link', { email: em })
-    if (j.ok || j.success) { $('w-em').textContent = em; say('m1', 'Link terkirim, cek email', 1); showStep(2) }
+    if (j.ok || j.success) { $('w-em').textContent = em; say('m1', 'Link terkirim, cek email', 1); showStep(2); saveLink(em) }
     else say('m1', j.message || j.error || 'Gagal mengirim link', 0)
   } catch (e) { say('m1', 'server gak nyambung: ' + e.message, 0) }
   busy(b, false, '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Kirim Magic Link')
 }
-$('b2').onclick = () => showStep(1)
+$('b2').onclick = () => { dropLink(); showStep(1) }
+
+/* langkah magic link disimpan 1 jam, jadi tidak hilang kalau browser memuat ulang halaman */
+const LINK_KEY = 'am-link'
+const readLink = () => { try { return JSON.parse(localStorage.getItem(LINK_KEY)) } catch { return null } }
+const dropLink = () => { try { localStorage.removeItem(LINK_KEY) } catch {} }
+function saveLink(email) {
+  const at = Date.now()
+  try { localStorage.setItem(LINK_KEY, JSON.stringify({ email, uid: ME?.id, at })) } catch {}
+  cooldown(at)
+}
+let coolTimer = null
+function cooldown(at) {
+  const tick = () => {
+    const s = Math.ceil((at + 60000 - Date.now()) / 1000), b = $('reBtn')
+    b.disabled = s > 0
+    b.textContent = s > 0 ? 'Kirim ulang link (' + s + ' dtk)' : 'Kirim ulang link'
+    if (s <= 0) clearInterval(coolTimer)
+  }
+  clearInterval(coolTimer); coolTimer = setInterval(tick, 1000); tick()
+}
+let restored = false
+function restoreLink() {
+  if (restored) return
+  restored = true
+  const x = readLink()
+  if (!x || x.uid !== ME.id || Date.now() - x.at > 3600000) return
+  $('em').value = $('w-em').textContent = x.email
+  showStep(2); cooldown(x.at); setTab('act')
+}
+$('reBtn').onclick = async () => {
+  const b = $('reBtn'), email = $('w-em').textContent
+  b.disabled = true; b.textContent = 'Mengirim...'
+  try {
+    const j = await post('send-link', { email })
+    if (j.ok || j.success) { say('m2', 'Link baru terkirim, cek email', 1); return saveLink(email) }
+    say('m2', j.message || j.error || 'Gagal mengirim link', 0)
+  } catch (e) { say('m2', 'server gak nyambung: ' + e.message, 0) }
+  b.disabled = false; b.textContent = 'Kirim ulang link'
+}
+$('pasteBtn').onclick = async () => {
+  try {
+    const t = (await navigator.clipboard.readText()).trim()
+    if (!t) return toast('Clipboard kosong, salin link dari email dulu')
+    $('lk').value = t
+  } catch { $('lk').focus(); toast('Browser tidak mengizinkan. Tekan tahan kolomnya, lalu pilih Tempel') }
+}
 
 /* manual: verifikasi */
 $('b3').onclick = once(async () => {
@@ -600,7 +669,8 @@ $('b3').onclick = once(async () => {
       const u = j.userData || {}
       $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil }, 'manual'))
       saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual' })
-      showStep(1); showView('result'); loadMe()
+      askReview()
+      dropLink(); showStep(1); showView('result'); loadMe()
     } else { done(false, j.message || j.error || 'Verifikasi gagal'); say('m2', j.message || j.error || 'Verifikasi gagal', 0); loadMe() }
   } catch (e) { done(false, 'server gak nyambung'); say('m2', 'server gak nyambung: ' + e.message, 0) }
   busy(b, false, 'Verifikasi')
@@ -608,13 +678,13 @@ $('b3').onclick = once(async () => {
 
 /* auto generate */
 /* jumlah akun (1-5) */
-let qty = 1
+let qty = 1, maxQty = 5
 const autoLabel = () => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate ' + qty + ' Akun Pro'
 function setQty(n) {
-  qty = Math.min(5, Math.max(1, n))
+  qty = Math.min(maxQty, Math.max(1, n))
   $('qOut').textContent = qty
   $('qMinus').disabled = qty <= 1
-  $('qPlus').disabled = qty >= 5
+  $('qPlus').disabled = qty >= maxQty
   $('bgAuto').innerHTML = autoLabel()
 }
 $('qMinus').onclick = () => setQty(qty - 1)
@@ -631,11 +701,22 @@ function logStep(text, id = 'genLog') {
   if (ul.children.length === 1) ul.closest('.logbox').scrollIntoView({ block: 'center', behavior: 'smooth' })
   const start = Date.now(), tick = () => time.textContent = Math.round((Date.now() - start) / 1000) + ' dtk'
   tick(); const timer = setInterval(tick, 1000)
-  return (ok, msg) => { clearInterval(timer); tick(); li.className = ok ? 'ok' : 'err'; if (msg) t.textContent = msg }
+  return (ok, msg) => {
+    clearInterval(timer); tick(); li.className = ok ? 'ok' : 'err'; if (msg) t.textContent = msg
+    if (ok || !ME || ME.role === 'admin') return
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Lapor gagal'
+    b.onclick = () => {
+      openChat()
+      $('chatInput').value = ((id === 'genLog' ? 'Generate otomatis gagal: ' : 'Verifikasi manual gagal: ') + t.textContent).slice(0, 500)
+      $('chatInput').focus()
+    }
+    li.append(b)
+  }
 }
 async function generate(btn) {
   if (btn.disabled) return
   const total = qty
+  if (total > 1 && !await ask(total + ' akun akan dibuat' + (ME?.role === 'admin' ? '.' : ' dan memakai ' + total + ' token.'), { ok: 'Generate' })) return
   const box = $('resultBox')
   box.replaceChildren()
   $('genLog').replaceChildren()
@@ -666,7 +747,7 @@ async function generate(btn) {
   }
   loadMe()
   logStep('Selesai: ' + okCount + ' dari ' + total + ' akun berhasil')(okCount > 0)
-  if (okCount) box.append(resultNote(okCount + ' dari ' + total + ' akun berhasil dibuat', 1))
+  if (okCount) { box.append(resultNote(okCount + ' dari ' + total + ' akun berhasil dibuat', 1)); askReview() }
   showView('result')
   busy(btn, false, autoLabel())
   setQty(qty)
@@ -758,6 +839,7 @@ async function renderHistory() {
     item.append(salin)
     box.append(item)
   })
+  filterHist()
   if (!j) return
   if (!j.logs.length) emptyNote(tok, 'Belum ada riwayat token.')
   j.logs.forEach(x => {
@@ -768,6 +850,13 @@ async function renderHistory() {
     tok.append(item)
   })
 }
+function filterHist() {
+  const q = $('histSearch').value.trim().toLowerCase(), items = [...$('hist').querySelectorAll('.item')]
+  let found = 0
+  items.forEach(x => { const hit = [...x.querySelectorAll('b,small')].some(el => el.textContent.toLowerCase().includes(q)); x.hidden = !hit; if (hit) found++ })
+  $('histNone').hidden = !items.length || found > 0
+}
+$('histSearch').oninput = filterHist
 $('clearHist').onclick = once(async () => {
   if (!ME) return needLogin()
   if (!await ask('Hapus semua riwayat akun? Riwayat token tidak ikut terhapus.', { ok: 'Hapus' })) return
@@ -842,6 +931,9 @@ function renderMe() {
   $('adminBtn').hidden = !isAdmin
   $('goAct').hidden = !isAdmin && !(ME.tokens > 0)
   $('goAct').onclick = () => setTab('act')
+  maxQty = isAdmin ? 5 : Math.min(5, Math.max(1, ME.tokens))
+  $('qMax').textContent = !isAdmin && ME.tokens > 0 && ME.tokens < 5 ? ' Maksimal ' + maxQty + ' akun sesuai token kamu.' : ''
+  if (!$('bgAuto').disabled) setQty(qty)
   $('lowCard').hidden = isAdmin || !(ME.tokens > 0 && ME.tokens <= 2)
   $('lowText').textContent = 'Token kamu tinggal ' + ME.tokens
   $('lowBtn').onclick = $('buyBtn').onclick = showPrices
@@ -887,7 +979,7 @@ async function loadMe() {
   ME = j.user
   if (!ME) { renderGuest(j); document.body.style.visibility = 'visible'; return }
   renderStats()
-  renderMe(); renderExtra(j); sweepPay()
+  renderMe(); renderExtra(j); sweepPay(); restoreLink()
   document.body.style.visibility = 'visible'
 }
 async function loadBroadcasts() {
@@ -1095,11 +1187,28 @@ function renderExtra(j) {
   })
   if (!j.reviews.length) line($('revList'), 'p', 'Belum ada ulasan. Jadilah yang pertama dari menu Profil.')
 }
+const reviewKey = () => 'am-reviewed-' + ME?.id
+function askReview() {
+  if (!ME || ME.role === 'admin') return
+  try { if (localStorage.getItem(reviewKey())) return } catch {}
+  const d = document.createElement('div'); d.className = 'guidebox'
+  line(d, 'b', 'Aktivasinya lancar?')
+  line(d, 'p', 'Bantu member lain dengan ulasan singkat.').className = 'hint'
+  const b = line(d, 'button', 'Beri ulasan'); b.type = 'button'; b.className = 'primary'
+  b.onclick = () => {
+    setTab('me')
+    const r = $('stars').closest('details')
+    if (!r.open) r.querySelector('summary').click()
+    setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)
+  }
+  $('resultBox').append(d)
+}
 async function saveMe(body, ok) {
   const r = await fetch('/api/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
   const j = r ? await r.json().catch(() => ({})) : {}
   toast(r && r.ok ? ok : j.message || 'Gagal menyimpan', r && r.ok ? 'ok' : 'err')
   if (r && r.ok) loadMe()
+  return !!r?.ok
 }
 let avatar = '', stars = 0
 $('ppFile').onchange = () => {
@@ -1122,7 +1231,9 @@ document.querySelectorAll('#stars button').forEach(b => { b.onclick = () => {
   stars = Number(b.dataset.s)
   document.querySelectorAll('#stars button').forEach(x => x.classList.toggle('on', Number(x.dataset.s) <= stars))
 } })
-$('rvSend').onclick = once(() => saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya'))
+$('rvSend').onclick = once(async () => {
+  if (await saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya')) try { localStorage.setItem(reviewKey(), '1') } catch {}
+})
 setTab('home')
 $('pOut').onclick = () => $('logoutBtn').click()
 $('adminBtn').onclick = () => { location.href = '/admin' }

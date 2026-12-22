@@ -19,7 +19,7 @@ html #nav button.on i{animation:uiPop .3s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`
   document.head.append(css)
 
-  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches
+  const calm = () => 'lite' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches
 
   /* tombol memantul saat ditekan */
   addEventListener('click', e => {
@@ -73,4 +73,16 @@ html #nav button.on i{animation:uiPop .3s}
     if (open && d.dataset.group) document.querySelectorAll(`details[data-group="${d.dataset.group}"][open]`).forEach(x => { if (x !== d) slide(x, false) })
     slide(d, open)
   })
+})()
+
+/* mode ringan untuk HP lambat: tanpa animasi, transisi, bayangan, dan latar kotak-kotak */
+;(() => {
+  try { if (localStorage.getItem('am-lite')) document.documentElement.setAttribute('data-lite', '') } catch {}
+  const css = document.createElement('style')
+  css.textContent = `
+:root[data-lite] *,:root[data-lite] *::before,:root[data-lite] *::after{animation:none!important;transition:none!important;box-shadow:none!important;scroll-behavior:auto!important}
+:root[data-lite] body{background-image:none!important}
+:root[data-lite] .wrap>.head{box-shadow:0 -30px 0 var(--bg)!important}
+:root[data-lite] .genlog li.run::before,:root[data-lite] .spin,:root[data-lite] button.primary:disabled::before{animation:spin .8s linear infinite!important}`
+  document.head.append(css)
 })()
