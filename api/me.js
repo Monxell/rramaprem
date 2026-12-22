@@ -19,6 +19,14 @@ module.exports = async (req, res) => {
     if (!u) return
     const me = `/rest/v1/users?id=eq.${u.id}`
     const fail = message => json(res, 400, { ok: false, message })
+    // riwayat akun dan token milik sendiri (digabung di sini supaya jumlah fungsi Vercel tidak bertambah)
+    if (req.method === 'GET' && req.query.history) {
+      const [accounts, logs] = await Promise.all([
+        sb(`/rest/v1/account_history?user_id=eq.${u.id}&select=email,order_id,valid_until,method,created_at&order=id.desc&limit=100`),
+        sb(`/rest/v1/token_logs?user_id=eq.${u.id}&select=delta,balance,reason,created_at&order=id.desc&limit=50`)
+      ])
+      return json(res, 200, { ok: true, accounts, logs })
+    }
     if (req.method === 'POST') {
       const b = req.body || {}
       if (b.action === 'profile') {
@@ -39,6 +47,8 @@ module.exports = async (req, res) => {
         const stars = Math.floor(Number(b.stars)), body = String(b.body || '').trim().slice(0, 200)
         if (!(stars >= 1 && stars <= 5) || !body) return fail('Pilih bintang dan tulis ulasan')
         await upsert('reviews', { user_id: u.id, stars, body })
+      } else if (b.action === 'clearHistory') {
+        await sb(`/rest/v1/account_history?user_id=eq.${u.id}`, { method: 'DELETE' })
       } else return fail('Aksi tidak dikenal')
       return json(res, 200, { ok: true })
     }

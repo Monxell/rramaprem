@@ -437,10 +437,11 @@ input,textarea,select{font-size:16px!important}
     <div class="card">
       <button class="mini back">Kembali</button>
       <h1>Riwayat</h1>
-      <p class="sub">Aktivasi yang pernah berhasil di browser ini.</p>
+      <p class="sub">Akun yang berhasil diaktivasi, tersimpan di akun kamu.</p>
       <div id="hist"></div>
-      <button class="ghost" id="clearHist">Hapus riwayat</button>
+      <button class="ghost" id="clearHist">Hapus riwayat akun</button>
     </div>
+    <div class="card"><h2>Riwayat token</h2><div id="tokHist"></div></div>
   </section>
 
 </div>
@@ -676,23 +677,45 @@ function renderStats() {
   $('st-today').textContent = s.today.toLocaleString('id-ID')
   $('st-all').textContent = (s.all || 0).toLocaleString('id-ID')
 }
-function renderHistory() {
-  const box = $('hist'); box.innerHTML = ''
-  const list = readHist()
-  if (!list.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Belum ada riwayat aktivasi.'; box.append(e); return }
+function emptyNote(box, text) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = text; box.append(e) }
+async function renderHistory() {
+  const box = $('hist'), tok = $('tokHist')
+  if (!ME) { box.replaceChildren(); tok.replaceChildren(); emptyNote(box, 'Masuk dulu untuk melihat riwayat.'); return }
+  const r = await fetch('/api/me?history=1').catch(() => null)
+  const j = r?.ok ? await r.json().catch(() => null) : null
+  box.replaceChildren(); tok.replaceChildren()
+  const server = (j?.accounts || []).map(x => ({ email: x.email, orderId: x.order_id, validUntil: x.valid_until, method: x.method, at: x.created_at }))
+  // riwayat lama yang hanya ada di HP ini tetap ditampilkan
+  const key = x => x.email + '|' + x.orderId, known = new Set(server.map(key))
+  const list = [...server, ...readHist().filter(x => !known.has(key(x))).map(x => ({ ...x, local: true }))]
+  if (!j) emptyNote(box, 'Riwayat dari server gagal dimuat. Coba buka lagi.')
+  else if (!list.length) emptyNote(box, 'Belum ada riwayat aktivasi.')
   list.forEach(x => {
     const item = document.createElement('div'); item.className = 'item'
-    const t = document.createElement('b'); t.textContent = x.email || '-'
-    const o = document.createElement('small'); o.textContent = 'order ' + (x.orderId || '-') + ' · ' + (x.method === 'auto' ? 'auto' : 'manual')
-    const d = document.createElement('small'); d.style.display = 'block'; d.textContent = 'berlaku s/d ' + (x.validUntil || '-') + ' · ' + new Date(x.at).toLocaleString('id-ID')
-    item.append(t, o, d); box.append(item)
+    line(item, 'b', x.email || '-')
+    line(item, 'small', 'order ' + (x.orderId || '-') + ' · ' + (x.method === 'auto' ? 'auto' : 'manual') + (x.local ? ' · hanya di HP ini' : ''))
+    line(item, 'small', 'berlaku s/d ' + (x.validUntil || '-') + ' · ' + new Date(x.at).toLocaleString('id-ID')).style.display = 'block'
+    item.append(copyBtn(x.email || ''))
+    box.append(item)
+  })
+  if (!j) return
+  if (!j.logs.length) emptyNote(tok, 'Belum ada riwayat token.')
+  j.logs.forEach(x => {
+    const item = document.createElement('div'); item.className = 'item'
+    line(item, 'b', (x.delta > 0 ? '+' : '') + x.delta + ' token').style.color = x.delta > 0 ? 'var(--ok)' : 'var(--err)'
+    line(item, 'div', x.reason)
+    line(item, 'small', 'sisa ' + x.balance + ' · ' + new Date(x.created_at).toLocaleString('id-ID'))
+    tok.append(item)
   })
 }
-$('clearHist').onclick = async () => {
-  if (!await ask('Hapus semua riwayat di browser ini?', { ok: 'Hapus' })) return
+$('clearHist').onclick = once(async () => {
+  if (!ME) return needLogin()
+  if (!await ask('Hapus semua riwayat akun? Riwayat token tidak ikut terhapus.', { ok: 'Hapus' })) return
+  const r = await fetch('/api/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'clearHistory' }) }).catch(() => null)
+  if (!r?.ok) return toast('Riwayat gagal dihapus', 'err')
   try { localStorage.removeItem(HIST_KEY) } catch {}
-  renderStats(); renderHistory()
-}
+  renderHistory()
+})
 /* member: token, pengumuman, keluar */
 let ME = null
 // token dipotong dan dikembalikan oleh server

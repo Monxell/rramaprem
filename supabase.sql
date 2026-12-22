@@ -1,3 +1,5 @@
+-- Satu file untuk semua. Aman dijalankan ulang: buka Supabase > SQL Editor, tempel seluruh isi, lalu Run.
+
 -- ===== 1. TABEL =====
 create table if not exists public.users (
   id uuid primary key default gen_random_uuid(),
@@ -150,3 +152,19 @@ create index if not exists rate_hits_idx on public.rate_hits (key, created_at);
 alter table public.rate_hits enable row level security;
 revoke all on public.rate_hits from anon, authenticated;
 grant select, insert on public.rate_hits to service_role;
+
+-- ===== RIWAYAT AKUN (tersimpan di server) =====
+create table if not exists public.account_history (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.users(id) on delete cascade,
+  email text not null,
+  order_id text,
+  plan_name text,
+  valid_until text,
+  method text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists account_history_user_idx on public.account_history (user_id, id);
+alter table public.account_history enable row level security;
+revoke all on public.account_history from anon, authenticated;
+grant select, insert, delete on public.account_history to service_role;

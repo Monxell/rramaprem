@@ -28,6 +28,14 @@ module.exports = async (req, res) => {
       j = await r.json()
       good = !!PATHS[path](j)
     } catch (e) { console.error(e.message); j = { ok: false, message: 'server aktivasi gak nyambung' } }
+    if (good) {
+      // simpan akunnya; gagal menyimpan tidak membatalkan aktivasi
+      const a = path === 'am/generate' ? j : j.userData || {}
+      if (a.email) await sb('/rest/v1/account_history', { method: 'POST', body: {
+        user_id: u.id, email: String(a.email), order_id: a.orderId || null, plan_name: a.planName || null,
+        valid_until: a.validUntil ? String(a.validUntil) : null, method: path === 'am/generate' ? 'auto' : 'manual'
+      } }).catch(e => console.error(e.message))
+    }
     if (good) await sb('/rest/v1/activations', { method: 'POST', body: { user_id: u.id } }).catch(e => console.error(e.message))
     else if (!admin) {
       try {
