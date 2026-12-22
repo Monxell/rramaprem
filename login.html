@@ -189,5 +189,28 @@ $('form').onsubmit = async e => {
 <script>
 document.getElementById('themeBtn').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=t;try{localStorage.setItem('am-theme',t)}catch(e){}}
 </script>
+<style>
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:#25d366;color:#062b14;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);z-index:20}
+.fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.cs{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 32px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.35);z-index:20}
+.cs p{margin:4px 0 8px;color:var(--dim);font-size:13px}
+.cs a{display:block;margin-top:8px;padding:11px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:13px}
+.forgot{display:block;text-align:center;margin:14px 0 4px;color:var(--dim);font-size:13px;font-weight:600}
+</style>
+<div class="cs" id="csBox" hidden><b>Customer service</b><p>Halo, ada yang bisa dibantu? Pilih topik, chat lanjut di WhatsApp.</p><a data-wa="Halo admin, saya mau isi token.">Isi token</a><a data-wa="Halo admin, saya tidak bisa login.">Tidak bisa login</a><a data-wa="Halo admin, saya mau bertanya.">Pertanyaan lain</a></div>
+<button class="fab" id="fab" type="button" aria-label="Chat customer service"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z"/></svg></button>
+<script>
+(()=>{
+const wa=t=>'https://wa.me/6287797745709?text='+encodeURIComponent(t)
+const box=document.getElementById('csBox')
+document.getElementById('fab').onclick=()=>{box.hidden=!box.hidden}
+box.querySelectorAll('a').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'})
+const link=document.createElement('a')
+link.className='forgot';link.href='#';link.textContent='Lupa password?'
+link.onclick=e=>{e.preventDefault();const email=document.getElementById('email').value.trim()
+  window.open(wa('Halo admin, saya lupa password. Email akun saya: '+(email||'(isi email)')),'_blank','noopener')}
+document.getElementById('go').after(link)
+})()
+</script>
 </body>
 </html>

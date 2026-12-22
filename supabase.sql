@@ -51,3 +51,56 @@ grant execute on function public.add_tokens(uuid, integer) to service_role;
 -- ===== 3. JADIKAN ADMIN =====
 -- Daftar dulu lewat /login.html dengan email admin, lalu jalankan:
 -- update public.users set role = 'admin' where email = 'emailkamu@gmail.com';
+
+-- ===== 4. IZIN UNTUK SERVER =====
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.users to service_role;
+grant select, insert, update, delete on public.broadcasts to service_role;
+create table if not exists public.activations (
+  id bigint generated always as identity primary key,
+  user_id uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.activations enable row level security;
+revoke all on public.activations from anon, authenticated;
+grant select, insert, delete on public.activations to service_role;
+
+create or replace function public.remove_last_activation(uid uuid)
+returns void language sql as $$
+  delete from public.activations
+  where id = (select id from public.activations where user_id = uid order by id desc limit 1);
+$$;
+
+create or replace function public.admin_stats()
+returns json language sql stable as $$
+  with t as (select (now() at time zone 'Asia/Jakarta')::date as today),
+  a as (select (created_at at time zone 'Asia/Jakarta')::date as d from public.activations)
+  select json_build_object(
+    'today',   (select count(*) from a, t where a.d = t.today),
+    'all',     (select count(*) from a),
+    'members', (select count(*) from public.users where role = 'member'),
+    'new',     (select count(*) from public.users, t where role = 'member' and (created_at at time zone 'Asia/Jakarta')::date = t.today),
+    'banned',  (select count(*) from public.users where banned),
+    'tokens',  (select coalesce(sum(tokens), 0) from public.users where role = 'member'),
+    'empty',   (select count(*) from public.users where role = 'member' and tokens = 0),
+    'week',    (select json_agg(json_build_object('d', to_char(g.day, 'DD/MM'),
+                  'n', (select count(*) from a where a.d = g.day::date)) order by g.day)
+                from t, generate_series(t.today - 6, t.today, interval '1 day') as g(day))
+  );
+$$;
+
+revoke execute on function public.remove_last_activation(uuid) from public, anon, authenticated;
+revoke execute on function public.admin_stats() from public, anon, authenticated;
+grant execute on function public.remove_last_activation(uuid) to service_role;
+grant execute on function public.admin_stats() to service_role;
+create table if not exists public.messages (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.users(id) on delete cascade,
+  from_admin boolean not null default false,
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists messages_user_idx on public.messages (user_id, id);
+alter table public.messages enable row level security;
+revoke all on public.messages from anon, authenticated;
+grant select, insert on public.messages to service_role;
