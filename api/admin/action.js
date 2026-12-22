@@ -1,4 +1,4 @@
-const { sb, requireAdmin, json } = require('../../lib/core')
+const { sb, requireAdmin, hashPassword, json } = require('../../lib/core')
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return json(res, 405, { ok: false, message: 'Method tidak diizinkan' })
@@ -12,6 +12,12 @@ module.exports = async (req, res) => {
     const target = (await sb(`/rest/v1/users?id=eq.${id}&select=id,role`))[0]
     if (!target) return json(res, 404, { ok: false, message: 'Member tidak ditemukan' })
 
+    if (action === 'reset') {
+      const password = String(req.body?.password || '')
+      if (password.length < 6) return json(res, 400, { ok: false, message: 'Password minimal 6 karakter' })
+      await sb(`/rest/v1/users?id=eq.${id}`, { method: 'PATCH', body: { password_hash: hashPassword(password) } })
+      return json(res, 200, { ok: true })
+    }
     if (action === 'ban' || action === 'unban') {
       if (target.role === 'admin') return json(res, 400, { ok: false, message: 'Admin tidak bisa dibanned' })
       await sb(`/rest/v1/users?id=eq.${id}`, { method: 'PATCH', body: { banned: action === 'ban' } })

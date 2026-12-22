@@ -139,7 +139,7 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 .tag{display:inline-block;font:600 11px var(--mono);padding:2px 10px;border-radius:99px;margin-right:6px;text-transform:uppercase;background:var(--card);border:1px solid var(--line);color:var(--dim)}
 .tag.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
 .tag.bad{background:var(--errbg);color:var(--err);border-color:transparent}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .tabs .mode{font:700 13px var(--ui);padding:11px 4px}
 .stat{display:block}
 .hero{background:var(--white);color:var(--on);border-color:var(--white)}
@@ -150,6 +150,12 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 .bar i{display:block;width:100%;background:var(--ok);border-radius:8px 8px 3px 3px;min-height:3px}
 .chips{display:flex;gap:6px;margin-bottom:10px}
 .chips .mini.on{background:var(--white);color:var(--on)}
+.bubs{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bub.me{align-self:flex-end;background:var(--white);color:var(--on)}
+.send{display:flex;gap:8px;margin-top:10px}
+.send input{margin:0;min-width:0}
+#thread{height:50vh}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -157,7 +163,7 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 <div class="wrap">
 <header class="card head row"><div class="logo">RR</div><div><b>rramaprem</b><small>Panel admin</small></div>
 <div class="acts"><a class="mini" href="/">Beranda</a><button class="mini" id="logout">Keluar</button><button class="ibtn" id="themeBtn" aria-label="Ganti tema">◐</button></div></header>
-<nav class="tabs"><button class="mode on" data-tab="sum">Ringkasan</button><button class="mode" data-tab="mem">Member</button><button class="mode" data-tab="bc">Broadcast</button></nav>
+<nav class="tabs"><button class="mode on" data-tab="sum">Ringkasan</button><button class="mode" data-tab="mem">Member</button><button class="mode" data-tab="bc">Broadcast</button><button class="mode" data-tab="chat">Chat</button></nav>
 
 <section class="view on" id="v-sum">
 <div class="stat hero" style="margin-bottom:12px"><small>Aktivasi hari ini</small><b id="s-today">–</b></div>
@@ -176,6 +182,10 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 <input type="search" id="search" placeholder="Cari email...">
 <div class="chips"><button class="mini on" data-f="all">Semua</button><button class="mini" data-f="on">Aktif</button><button class="mini" data-f="ban">Banned</button><button class="mini" data-f="empty">0 token</button></div>
 <div id="users"></div></section>
+
+<section class="view card" id="v-chat"><h2 id="chatTitle">Chat member</h2>
+<div id="threads"></div>
+<div id="room" hidden><button class="mini" id="back" type="button">Kembali</button><div class="bubs" id="thread"></div><form class="send" id="reply"><input id="replyText" maxlength="500" placeholder="Balas..." autocomplete="off"><button class="mini">Kirim</button></form></div></section>
 
 <section class="view card" id="v-bc"><h2>Broadcast ke member</h2>
 <textarea id="bcText" maxlength="500" placeholder="Tulis pengumuman..."></textarea>
@@ -198,7 +208,7 @@ function renderUsers(){
   const f={all:()=>true,on:u=>!u.banned,ban:u=>u.banned,empty:u=>u.role!=='admin'&&!u.tokens}[filter]
   $('users').innerHTML=USERS.filter(u=>u.email.includes(q)&&f(u)).map(u=>`<div class="item"><div><b>${esc(u.email)}</b>${u.role==='admin'?'<span class="tag">admin</span>':''}<span class="tag ${u.banned?'bad':'ok'}">${u.banned?'banned':'aktif'}</span></div>
 <small>Token: <b>${u.tokens}</b> · daftar ${new Date(u.created_at).toLocaleDateString('id-ID')}</small>
-<div class="row"><input type="number" min="1" value="1" class="amt" id="amt-${u.id}"><button data-act="add" data-id="${u.id}">+ Token</button><button data-act="sub" data-id="${u.id}">− Token</button>${u.role==='admin'?'':`<button class="${u.banned?'':'danger'}" data-act="${u.banned?'unban':'ban'}" data-id="${u.id}">${u.banned?'Unban':'Ban'}</button>`}</div></div>`).join('')||'<p class="empty">Tidak ada member.</p>'
+<div class="row"><input type="number" min="1" value="1" class="amt" id="amt-${u.id}"><button data-act="add" data-id="${u.id}">+ Token</button><button data-act="sub" data-id="${u.id}">− Token</button><button data-act="reset" data-id="${u.id}">Reset password</button>${u.role==='admin'?'':`<button class="${u.banned?'':'danger'}" data-act="${u.banned?'unban':'ban'}" data-id="${u.id}">${u.banned?'Unban':'Ban'}</button>`}</div></div>`).join('')||'<p class="empty">Tidak ada member.</p>'
 }
 async function loadData(){
   const j=await api('/api/admin/users')
@@ -221,8 +231,36 @@ all('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;all('[data-f]').for
 $('users').onclick=async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return
   const id=b.dataset.id,action=b.dataset.act
-  try{await api('/api/admin/action',{id,action,amount:Number($('amt-'+id).value)});await loadData()}catch(err){alert(err.message)}
+  let password
+  if(action==='reset'){password=prompt('Password baru (minimal 6 karakter)');if(!password)return}
+  try{await api('/api/admin/action',{id,action,amount:Number($('amt-'+id).value),password});if(action==='reset')alert('Password sudah diganti');await loadData()}catch(err){alert(err.message)}
 }
+function drawBubbles(box, items, mine) {
+  const sig = box.dataset.sig, now = items.length ? String(items[items.length - 1].id) : '0'
+  if (sig === now) return
+  box.dataset.sig = now; box.innerHTML = ''
+  items.forEach(m => { const d = document.createElement('div'); d.className = 'bub' + (m.from_admin === mine ? ' me' : ''); d.textContent = m.body; box.append(d) })
+  box.scrollTop = box.scrollHeight
+}
+let room=null,THREADS=[]
+async function syncChat(){
+  if(room){const id=room,j=await api('/api/chat?user='+id);if(room===id)drawBubbles($('thread'),j.items,true);return}
+  THREADS=(await api('/api/chat')).threads
+  $('threads').innerHTML=THREADS.map(m=>`<div class="item" data-u="${m.user_id}"><b>${esc(m.users?.email)}</b>${m.from_admin?'':'<span class="tag bad">belum dibalas</span>'}<div>${esc(m.body)}</div><small>${new Date(m.created_at).toLocaleString('id-ID')}</small></div>`).join('')||'<p class="empty">Belum ada chat.</p>'
+}
+function showRoom(id){
+  room=id;$('room').hidden=!id;$('threads').hidden=!!id
+  $('chatTitle').textContent=id?THREADS.find(m=>m.user_id===id)?.users?.email:'Chat member'
+  delete $('thread').dataset.sig;$('thread').innerHTML='';syncChat().catch(e=>alert(e.message))
+}
+$('threads').onclick=e=>{const el=e.target.closest('[data-u]');if(el)showRoom(el.dataset.u)}
+$('back').onclick=()=>showRoom(null)
+$('reply').onsubmit=async e=>{
+  e.preventDefault();const body=$('replyText').value.trim();if(!body||!room)return
+  try{await api('/api/chat',{user:room,body});$('replyText').value='';await syncChat()}catch(err){alert(err.message)}
+}
+document.querySelector('[data-tab=chat]').addEventListener('click',()=>syncChat().catch(e=>alert(e.message)))
+setInterval(()=>{if(!document.hidden&&$('v-chat').classList.contains('on'))syncChat().catch(()=>{})},4000)
 $('search').oninput=renderUsers
 $('bcSend').onclick=async()=>{
   const message=$('bcText').value.trim();if(!message)return

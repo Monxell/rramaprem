@@ -125,9 +125,22 @@ button.primary:disabled::before{content:"";width:14px;height:14px;border:2px sol
 .qty output{transition:transform .2s}
 input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+#csFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:#25d366;color:#062b14;display:none;place-items:center;z-index:20;cursor:pointer}
+#csFab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#csDot{position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#ff4757}
+#csDot[hidden]{display:none}
+#chatBox{position:fixed;right:12px;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:360px;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;z-index:20;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+#chatMsgs{height:min(320px,45vh);margin-top:10px}
+.bubs{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.bub{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bub.me{align-self:flex-end;background:var(--white);color:var(--on)}
+.send{display:flex;gap:8px;margin-top:10px}
+.send input{margin:0;min-width:0}
 </style>
 </head>
 <body style="visibility:hidden">
+<button id="csFab" type="button" aria-label="Chat dengan admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z"/></svg><i id="csDot" hidden></i></button>
+<div id="chatBox" hidden><div class="row" style="justify-content:space-between"><b>Chat dengan admin</b><button class="mini" id="chatClose" type="button">Tutup</button></div><div class="bubs" id="chatMsgs"></div><form class="send" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Tulis pesan..." autocomplete="off"><button class="mini">Kirim</button></form></div>
 <div class="wrap">
 
   <header class="card head row">
@@ -153,8 +166,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
     </div>
     <div class="card" id="noTokenCard" hidden>
       <h2>Token kamu belum ada</h2>
-      <p class="hint">Isi token dulu lewat admin. Chat seperti customer service di WhatsApp 087797745709.</p>
-      <a class="wa" href="https://wa.me/6287797745709" target="_blank" rel="noopener">Chat WA 087797745709</a>
+      <p class="hint">Isi token dulu. Tekan ikon chat di kanan bawah untuk menghubungi admin.</p>
     </div>
     <div class="card" id="broadcastBox" hidden>
       <b>Pengumuman</b>
@@ -522,6 +534,7 @@ function renderMe() {
   $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
   $('noTokenCard').hidden = isAdmin || ME.tokens > 0
   $('adminBtn').hidden = !isAdmin
+  $('csFab').style.display = isAdmin ? 'none' : 'grid'
 }
 async function loadMe() {
   const r = await fetch('/api/me')
@@ -549,6 +562,46 @@ async function loadBroadcasts() {
     d.append(s, t); box.append(d)
   })
 }
+document.addEventListener('click', e => {
+  if (!ME || ME.role === 'admin' || ME.tokens > 0 || !e.target.closest('#b1,#b3,#bgAuto')) return
+  e.preventDefault(); e.stopImmediatePropagation()
+  openChat()
+}, true)
+function drawBubbles(box, items, mine) {
+  const sig = box.dataset.sig, now = items.length ? String(items[items.length - 1].id) : '0'
+  if (sig === now) return
+  box.dataset.sig = now; box.innerHTML = ''
+  items.forEach(m => { const d = document.createElement('div'); d.className = 'bub' + (m.from_admin === mine ? ' me' : ''); d.textContent = m.body; box.append(d) })
+  box.scrollTop = box.scrollHeight
+}
+async function syncChat() {
+  if (!ME || ME.role === 'admin') return
+  const r = await fetch('/api/chat').catch(() => null)
+  if (!r || !r.ok) return
+  const { items } = await r.json()
+  const last = items[items.length - 1]
+  let seen = 0
+  try { seen = Number(localStorage.getItem('cs-seen-' + ME.id)) || 0 } catch (e) {}
+  if (!$('chatBox').hidden) {
+    drawBubbles($('chatMsgs'), items, false)
+    if (last) try { localStorage.setItem('cs-seen-' + ME.id, last.id) } catch (e) {}
+    $('csDot').hidden = true
+  } else $('csDot').hidden = !(last && last.from_admin && last.id > seen)
+}
+function openChat() { $('chatBox').hidden = false; delete $('chatMsgs').dataset.sig; syncChat() }
+$('csFab').onclick = () => { if ($('chatBox').hidden) openChat(); else $('chatBox').hidden = true }
+$('chatClose').onclick = () => { $('chatBox').hidden = true }
+$('chatForm').onsubmit = async e => {
+  e.preventDefault()
+  const body = $('chatInput').value.trim()
+  if (!body) return
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) }).catch(() => null)
+  if (!r || !r.ok) return alert('Pesan gagal dikirim')
+  $('chatInput').value = ''
+  syncChat()
+}
+let tick = 0
+setInterval(() => { tick++; if (!document.hidden && (!$('chatBox').hidden || tick % 5 === 0)) syncChat() }, 4000)
 $('adminBtn').onclick = () => { location.href = '/admin' }
 $('logoutBtn').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {})
