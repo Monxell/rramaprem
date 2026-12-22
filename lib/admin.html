@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Admin - rramaprem</title>
+<meta name="robots" content="noindex">
 <script src="/ui.js"></script>
 <link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/admin-apple-touch-icon.png">
@@ -171,6 +172,17 @@ button:active,.item:active{transform:scale(.96)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden}
 input,textarea,select{font-size:16px!important}
+.phint{color:var(--dim);font-size:13px;margin:0 0 10px}
+.prow{display:grid;grid-template-columns:80px 1fr 44px;gap:8px;align-items:end;margin-bottom:10px}
+.prow label{margin:0;min-width:0}
+.prow input{margin:6px 0 0;width:100%;height:46px;padding:0 12px}
+.rp{display:block;position:relative}
+.rp i{position:absolute;left:12px;bottom:0;line-height:46px;font-style:normal;text-transform:none;color:var(--dim)}
+.prow .rp input{padding-left:40px}
+.pdel{height:46px;border:1px solid var(--line);border-radius:14px;background:var(--card2);color:var(--err);display:grid;place-items:center;cursor:pointer}
+.pdel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.padd{width:100%;border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:none;color:var(--ink);font:600 13px var(--ui);cursor:pointer}
+.padd:disabled{opacity:.4;cursor:default}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -204,7 +216,7 @@ input,textarea,select{font-size:16px!important}
 
 <section class="view card" id="v-bc"><h2>Broadcast ke member</h2>
 <textarea id="bcText" maxlength="500" placeholder="Tulis pengumuman..."></textarea>
-<button class="primary" id="bcSend">Kirim broadcast</button><h3>Terbaru</h3><div id="bcList"></div><h3>Harga kredit (jumlah=harga, satu per baris)</h3><textarea id="prices" placeholder="5=Rp10.000"></textarea><button class="primary" id="priceSave">Simpan harga</button><h3>Ulasan member</h3><div id="revs"></div></section>
+<button class="primary" id="bcSend">Kirim broadcast</button><h3>Terbaru</h3><div id="bcList"></div><h3>Harga kredit</h3><p class="phint">Isi jumlah kredit dan harganya. Maksimal 8 paket.</p><div id="priceRows"></div><button type="button" class="padd" id="priceAdd">+ Tambah paket</button><button class="primary" id="priceSave">Simpan harga</button><h3>Ulasan member</h3><div id="revs"></div></section>
 </div>
 <script>
 const $=id=>document.getElementById(id)
@@ -237,7 +249,7 @@ async function loadData(){
 async function loadBroadcasts(){
   const j=await api('/api/admin/broadcast')
   $('bcList').innerHTML=j.items.map(b=>`<div class="item"><small>${new Date(b.created_at).toLocaleString('id-ID')}</small><div>${esc(b.message)}</div><button class="mini danger" data-del="${b.id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada broadcast.</p>'
-  if(document.activeElement!==$('prices'))$('prices').value=j.prices.map(p=>p.credit+'='+p.price).join('\n')
+  if(!priceDirty)drawPrices(j.prices)
   $('revs').innerHTML=j.reviews.map(r=>`<div class="item"><b>${esc(r.users?.name||'Member')}</b> ${'★'.repeat(r.stars)}<div>${esc(r.body)}</div><button class="mini danger" data-rev="${r.user_id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada ulasan.</p>'
 }
 all('[data-tab]').forEach(b=>b.onclick=()=>{
@@ -282,9 +294,31 @@ $('v-bc').addEventListener('click',async e=>{
   const b=e.target.closest('[data-del],[data-rev]');if(!b||!await ask('Hapus ini?',{ok:'Hapus'}))return
   try{await api('/api/admin/broadcast',b.dataset.del?{id:b.dataset.del}:{review:b.dataset.rev},'DELETE');await loadBroadcasts()}catch(err){toast(err.message,'err')}
 })
+/* editor harga: satu baris per paket, "Rp" dan titik ribuan otomatis */
+let priceDirty=false
+const digits=v=>String(v).replace(/\D/g,'').replace(/^0+/,'').slice(0,9)
+const ribuan=v=>v?Number(v).toLocaleString('id-ID'):''
+function priceRow(credit='',price=''){
+  const row=document.createElement('div');row.className='prow'
+  row.innerHTML='<label>Kredit<input class="pc" inputmode="numeric" placeholder="5"></label><label>Harga<span class="rp"><i>Rp</i><input class="pp" inputmode="numeric" placeholder="10.000"></span></label><button type="button" class="pdel" aria-label="Hapus paket"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>'
+  const c=row.querySelector('.pc'),p=row.querySelector('.pp')
+  c.value=digits(credit)
+  let n=digits(price);if(/\d\s*(rb|ribu|k)\b/i.test(price))n+='000'
+  p.value=ribuan(n)
+  c.oninput=()=>{priceDirty=true;c.value=digits(c.value)}
+  p.oninput=()=>{priceDirty=true;p.value=ribuan(digits(p.value))}
+  row.querySelector('.pdel').onclick=()=>{priceDirty=true;row.remove();if(!$('priceRows').children.length)priceRow()}
+  $('priceRows').append(row);syncAdd()
+}
+function syncAdd(){$('priceAdd').disabled=$('priceRows').children.length>=8}
+function drawPrices(list){$('priceRows').innerHTML='';list.forEach(x=>priceRow(x.credit,x.price));if(!list.length)priceRow()}
+new MutationObserver(syncAdd).observe($('priceRows'),{childList:true})
+$('priceAdd').onclick=()=>{priceDirty=true;priceRow();$('priceRows').lastChild.querySelector('input').focus()}
 $('priceSave').onclick=async()=>{
-  const prices=$('prices').value.split('\n').filter(x=>x.trim()).map(x=>{const[credit,...p]=x.split('=');return{credit:credit.trim(),price:p.join('=').trim()}})
-  try{await api('/api/admin/broadcast',{prices});toast('Harga disimpan','ok')}catch(err){toast(err.message,'err')}
+  const rows=[...$('priceRows').children].map(r=>({credit:r.querySelector('.pc').value,price:r.querySelector('.pp').value})).filter(x=>x.credit||x.price)
+  if(rows.some(x=>!x.credit||!x.price))return toast('Lengkapi jumlah kredit dan harga di setiap baris','err')
+  const prices=rows.sort((a,b)=>a.credit-b.credit).map(x=>({credit:Number(x.credit),price:'Rp'+x.price}))
+  try{await api('/api/admin/broadcast',{prices});priceDirty=false;drawPrices(prices);toast('Harga disimpan','ok')}catch(err){toast(err.message,'err')}
 }
 $('search').oninput=renderUsers
 $('bcSend').onclick=async()=>{

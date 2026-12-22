@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
       await sb(b.review ? `/rest/v1/reviews?user_id=eq.${id}` : `/rest/v1/broadcasts?id=eq.${id}`, { method: 'DELETE' })
     } else if (Array.isArray(b.prices)) {
       const value = b.prices.slice(0, 8).map(p => ({ credit: Math.floor(Number(p.credit)), price: String(p.price || '').trim().slice(0, 30) }))
-      if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Format: jumlah=harga, satu per baris' })
+      if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Isi jumlah kredit dan harga di setiap paket' })
       await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'prices', value } })
     } else {
       const message = String(b.message || '').trim()
