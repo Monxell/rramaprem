@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>rramaprem</title>
+<script src="/ui.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -93,7 +94,7 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 .gstep b{display:block}
 .gstep p{margin:2px 0 0;color:var(--dim);font-size:13px}
 .wa{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);text-decoration:none;margin-top:12px}
-@media(max-width:380px){.ibtn{width:36px;height:36px}.logo{display:none}}
+@media(max-width:380px){.ibtn{width:36px;height:36px}}@media(max-width:340px){.logo{display:none}}
 /* animasi */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
@@ -216,6 +217,15 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
 .tctl .ibtn:disabled{opacity:.35;cursor:default}
 .tcount{text-align:center;color:var(--dim);font:500 12px var(--mono);margin-top:10px}
 .tmock .ic{width:28px;height:28px;fill:currentColor;display:block;margin:auto}
+#tut{max-width:none;width:100%;aspect-ratio:auto;height:480px}
+.stats .stat{position:relative;display:block;padding:14px}.stats .stat small{display:block;font:600 12px var(--ui);letter-spacing:0;text-transform:none}.stats .stat .sq{width:36px;height:36px;border-radius:12px;position:absolute;top:14px;right:14px}.stats .stat b{font-size:28px;margin-top:6px}.stats .stat small{padding-top:36px;margin-top:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+input,textarea,select{font-size:16px!important}
+#logoutBtn{display:none}
+#tut{height:min(480px,70vh)}
+.head>div:not(.acts){min-width:0}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -313,9 +323,9 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
       <div id="pAuto" hidden></div>
     </div>
   
-    <div class="stats">
-      <div class="stat"><div><small>Total aktivasi</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
-      <div class="stat"><div><small>Hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
+    <div class="stats" data-t="home">
+      <div class="stat"><div><small>Total aktivasi saya</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
+      <div class="stat"><div><small>Aktivasi hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
     </div>
       <div class="card"><h2>Video tutorial</h2>
       <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
@@ -420,7 +430,7 @@ function saveSuccess({ email, orderId, planName, validUntil, method }) {
   const list = readHist()
   list.unshift({ email, orderId: orderId || '-', plan: planName || 'Alight Motion Pro', validUntil: validUntil || '-', method, at: new Date().toISOString() })
   writeHist(list)
-  renderStats(); renderHistory()
+  renderHistory(); loadMe()
 }
 
 /* tampilan */
@@ -609,10 +619,10 @@ function resultBlock({ email, orderId, planName, validUntil, remainingLimit }, m
 
 /* stats, vip, history */
 function renderStats() {
-  const list = readHist()
-  const today = todayStr()
-  $('st-total').textContent = list.length.toLocaleString('id-ID')
-  $('st-today').textContent = list.filter(x => new Date(x.at).toLocaleDateString('id-ID') === today).length.toLocaleString('id-ID')
+  /* dihitung per akun di server, bukan dari riwayat browser */
+  const s = ME?.stats || { total: 0, today: 0 }
+  $('st-total').textContent = s.total.toLocaleString('id-ID')
+  $('st-today').textContent = s.today.toLocaleString('id-ID')
 }
 function renderHistory() {
   const box = $('hist'); box.innerHTML = ''
@@ -626,8 +636,8 @@ function renderHistory() {
     item.append(t, o, d); box.append(item)
   })
 }
-$('clearHist').onclick = () => {
-  if (!confirm('Hapus semua riwayat di browser ini?')) return
+$('clearHist').onclick = async () => {
+  if (!await ask('Hapus semua riwayat di browser ini?', { ok: 'Hapus' })) return
   try { localStorage.removeItem(HIST_KEY) } catch {}
   renderStats(); renderHistory()
 }
@@ -653,11 +663,12 @@ async function loadMe() {
   if (r.status === 401) return location.replace('/login.html')
   const j = await r.json().catch(() => ({}))
   if (!r.ok) {
-    alert(j.message || 'Akun tidak aktif')
+    await ask(j.message || 'Akun tidak aktif', { cancel: '' })
     await fetch('/api/logout', { method: 'POST' }).catch(() => {})
     return location.replace('/login.html')
   }
   ME = j.user
+  renderStats()
   renderMe(); renderExtra(j)
   document.body.style.visibility = 'visible'
 }
@@ -713,7 +724,7 @@ $('chatForm').onsubmit = async e => {
   const body = $('chatInput').value.trim()
   if (!body) return
   const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) }).catch(() => null)
-  if (!r || !r.ok) return alert('Pesan gagal dikirim')
+  if (!r || !r.ok) return toast('Pesan gagal dikirim', 'err')
   $('chatInput').value = ''
   syncChat()
 }
@@ -814,7 +825,7 @@ function renderExtra(j) {
 async function saveMe(body, ok) {
   const r = await fetch('/api/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
   const j = r ? await r.json().catch(() => ({})) : {}
-  alert(r && r.ok ? ok : j.message || 'Gagal menyimpan')
+  toast(r && r.ok ? ok : j.message || 'Gagal menyimpan', r && r.ok ? 'ok' : 'err')
   if (r && r.ok) loadMe()
 }
 let avatar = '', stars = 0
@@ -828,7 +839,7 @@ $('ppFile').onchange = () => {
     avatar = c.toDataURL('image/jpeg', .8); $('pp').src = avatar; $('pp').hidden = false
     URL.revokeObjectURL(img.src)
     if ((ME?.name || '').length >= 2) saveMe({ action: 'profile', name: ME.name, avatar }, 'Foto profil disimpan')
-    else alert('Isi nama di Edit profil, lalu tekan Simpan profil')
+    else toast('Isi nama di Edit profil, lalu tekan Simpan profil')
   }
   img.src = URL.createObjectURL(f)
 }

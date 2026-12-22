@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Admin - rramaprem</title>
+<script src="/ui.js"></script>
 <link rel="icon" href="/admin-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/admin-apple-touch-icon.png">
 <meta name="theme-color" content="#0a0a0e">
@@ -93,7 +94,7 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 .gstep b{display:block}
 .gstep p{margin:2px 0 0;color:var(--dim);font-size:13px}
 .wa{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);text-decoration:none;margin-top:12px}
-@media(max-width:380px){.ibtn{width:36px;height:36px}.logo{display:none}}
+@media(max-width:380px){.ibtn{width:36px;height:36px}}@media(max-width:340px){.logo{display:none}}
 /* animasi */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
@@ -166,6 +167,10 @@ button:active,.item:active{transform:scale(.96)}
 @keyframes rip{to{transform:scale(2.5);opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .view.on>*,.view.on .item{animation:rise .4s ease both}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+input,textarea,select{font-size:16px!important}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -244,8 +249,8 @@ $('users').onclick=async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return
   const id=b.dataset.id,action=b.dataset.act
   let password
-  if(action==='reset'){password=prompt('Password baru (minimal 6 karakter)');if(!password)return}
-  try{await api('/api/admin/action',{id,action,amount:Number($('amt-'+id).value),password});if(action==='reset')alert('Password sudah diganti');await loadData()}catch(err){alert(err.message)}
+  if(action==='reset'){password=await ask('Password baru (minimal 6 karakter)',{input:'text',ok:'Simpan'});if(!password)return}
+  try{await api('/api/admin/action',{id,action,amount:Number($('amt-'+id).value),password});if(action==='reset')toast('Password sudah diganti','ok');await loadData()}catch(err){toast(err.message,'err')}
 }
 function drawBubbles(box, items, mine) {
   const sig = box.dataset.sig, now = items.length ? String(items[items.length - 1].id) : '0'
@@ -263,32 +268,32 @@ async function syncChat(){
 function showRoom(id){
   room=id;$('room').hidden=!id;$('threads').hidden=!!id
   $('chatTitle').textContent=id?THREADS.find(m=>m.id===id)?.email:'Chat member'
-  delete $('thread').dataset.sig;$('thread').innerHTML='';syncChat().catch(e=>alert(e.message))
+  delete $('thread').dataset.sig;$('thread').innerHTML='';syncChat().catch(e=>toast(e.message,'err'))
 }
 $('threads').onclick=e=>{const el=e.target.closest('[data-u]');if(el)showRoom(el.dataset.u)}
 $('back').onclick=()=>showRoom(null)
 $('reply').onsubmit=async e=>{
   e.preventDefault();const body=$('replyText').value.trim();if(!body||!room)return
-  try{await api('/api/chat',{user:room,body});$('replyText').value='';await syncChat()}catch(err){alert(err.message)}
+  try{await api('/api/chat',{user:room,body});$('replyText').value='';await syncChat()}catch(err){toast(err.message,'err')}
 }
-document.querySelector('[data-tab=chat]').addEventListener('click',()=>syncChat().catch(e=>alert(e.message)))
+document.querySelector('[data-tab=chat]').addEventListener('click',()=>syncChat().catch(e=>toast(e.message,'err')))
 setInterval(()=>{if(!document.hidden&&$('v-chat').classList.contains('on'))syncChat().catch(()=>{})},4000)
 $('v-bc').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-del],[data-rev]');if(!b||!confirm('Hapus ini?'))return
-  try{await api('/api/admin/broadcast',b.dataset.del?{id:b.dataset.del}:{review:b.dataset.rev},'DELETE');await loadBroadcasts()}catch(err){alert(err.message)}
+  const b=e.target.closest('[data-del],[data-rev]');if(!b||!await ask('Hapus ini?',{ok:'Hapus'}))return
+  try{await api('/api/admin/broadcast',b.dataset.del?{id:b.dataset.del}:{review:b.dataset.rev},'DELETE');await loadBroadcasts()}catch(err){toast(err.message,'err')}
 })
 $('priceSave').onclick=async()=>{
   const prices=$('prices').value.split('\n').filter(x=>x.trim()).map(x=>{const[credit,...p]=x.split('=');return{credit:credit.trim(),price:p.join('=').trim()}})
-  try{await api('/api/admin/broadcast',{prices});alert('Harga disimpan')}catch(err){alert(err.message)}
+  try{await api('/api/admin/broadcast',{prices});toast('Harga disimpan','ok')}catch(err){toast(err.message,'err')}
 }
 $('search').oninput=renderUsers
 $('bcSend').onclick=async()=>{
   const message=$('bcText').value.trim();if(!message)return
-  try{await api('/api/admin/broadcast',{message});$('bcText').value='';await loadBroadcasts()}catch(err){alert(err.message)}
+  try{await api('/api/admin/broadcast',{message});$('bcText').value='';await loadBroadcasts()}catch(err){toast(err.message,'err')}
 }
 $('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.replace('/login.html')}
 $('themeBtn').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=t;try{localStorage.setItem('am-theme',t)}catch(e){}}
-Promise.all([loadData(),loadBroadcasts()]).catch(err=>alert(err.message))
+Promise.all([loadData(),loadBroadcasts()]).catch(err=>toast(err.message,'err'))
 </script>
 <script>
 addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id==='csFab')return

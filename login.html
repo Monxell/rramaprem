@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Masuk - rramaprem</title>
+<script src="/ui.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -93,7 +94,7 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 .gstep b{display:block}
 .gstep p{margin:2px 0 0;color:var(--dim);font-size:13px}
 .wa{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);text-decoration:none;margin-top:12px}
-@media(max-width:380px){.ibtn{width:36px;height:36px}.logo{display:none}}
+@media(max-width:380px){.ibtn{width:36px;height:36px}}@media(max-width:340px){.logo{display:none}}
 /* animasi */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes popIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
@@ -130,6 +131,13 @@ button.primary:disabled::before{content:"";width:14px;height:14px;border:2px sol
 .qty output{transition:transform .2s}
 input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+input,textarea,select{font-size:16px!important}
+body{min-height:100dvh}
+.wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-bottom:90px}
+.wrap>*{flex:none;width:100%}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -148,7 +156,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
     <button class="mode on" id="tLogin" type="button">Masuk</button>
     <button class="mode" id="tReg" type="button">Daftar</button>
   </div>
-  <form id="form" class="card">
+  <form id="form" class="card" novalidate>
     <label for="email">Email</label>
     <input id="email" type="email" required autocomplete="email">
     <label for="pw">Password</label>
@@ -161,9 +169,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 const $ = id => document.getElementById(id)
 let mode = 'login'
 
-function show(text, ok) {
-  const m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err')
-}
+function show(text, ok) { toast(text, ok ? 'ok' : 'err') }
 
 function setMode(m) {
   mode = m
@@ -178,6 +184,8 @@ $('tReg').onclick = () => setMode('reg')
 
 $('form').onsubmit = async e => {
   e.preventDefault()
+  if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) return show('Isi email yang benar', 0)
+  if ($('pw').value.length < 6) return show('Password minimal 6 karakter', 0)
   const btn = $('go'); btn.disabled = true
   try {
     const r = await fetch(mode === 'login' ? '/api/login' : '/api/register', {
@@ -235,7 +243,7 @@ el('csForm').onsubmit=async e=>{
   const body=input.value.trim(); if(!body)return
   const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guest:1,email:el('csEmail').value,body})}).catch(()=>null)
   const j=r?await r.json().catch(()=>({})):{}
-  if(!r||!r.ok)return alert(j.message||'Pesan gagal dikirim')
+  if(!r||!r.ok)return toast(j.message||'Pesan gagal dikirim','err')
   input.value=''; sync()
 }
 const link=document.createElement('button')
