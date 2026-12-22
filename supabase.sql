@@ -112,3 +112,17 @@ alter table public.messages add column if not exists guest_email text;
 
 -- ===== NAMA MEMBER =====
 alter table public.users add column if not exists name text;
+
+-- ===== PROFIL, HARGA, ULASAN =====
+alter table public.users add column if not exists avatar text;
+create table if not exists public.settings (key text primary key, value jsonb not null);
+create table if not exists public.reviews (
+  user_id uuid primary key references public.users(id) on delete cascade,
+  stars int not null check (stars between 1 and 5),
+  body text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.settings enable row level security;
+alter table public.reviews enable row level security;
+revoke all on public.settings, public.reviews from anon, authenticated;
+grant select, insert, update, delete on public.settings, public.reviews to service_role;

@@ -156,6 +156,13 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 .send{display:flex;gap:8px;margin-top:10px}
 .send input{margin:0;min-width:0}
 #thread{height:50vh}
+button,.mini,.item,.card,a{transition:transform .2s,box-shadow .2s,background-color .3s}
+button{position:relative;overflow:hidden}
+button:active,.item:active{transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;animation:rip .6s ease-out forwards;transform:scale(0)}
+@keyframes rip{to{transform:scale(2.5);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.view.on>*,.view.on .item{animation:rise .4s ease both}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -163,7 +170,7 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 <div class="wrap">
 <header class="card head row"><div class="logo">RR</div><div><b>rramaprem</b><small>Panel admin</small></div>
 <div class="acts"><a class="mini" href="/">Beranda</a><button class="mini" id="logout">Keluar</button><button class="ibtn" id="themeBtn" aria-label="Ganti tema">◐</button></div></header>
-<nav class="tabs"><button class="mode on" data-tab="sum">Ringkasan</button><button class="mode" data-tab="mem">Member</button><button class="mode" data-tab="bc">Broadcast</button><button class="mode" data-tab="chat">Chat</button></nav>
+<nav class="tabs"><button class="mode on" data-tab="sum">Ringkasan</button><button class="mode" data-tab="mem">Member</button><button class="mode" data-tab="bc">Konten</button><button class="mode" data-tab="chat">Chat</button></nav>
 
 <section class="view on" id="v-sum">
 <div class="stat hero" style="margin-bottom:12px"><small>Aktivasi hari ini</small><b id="s-today">–</b></div>
@@ -189,15 +196,15 @@ input.amt{width:76px;margin:0;padding:8px 12px;border-radius:99px}
 
 <section class="view card" id="v-bc"><h2>Broadcast ke member</h2>
 <textarea id="bcText" maxlength="500" placeholder="Tulis pengumuman..."></textarea>
-<button class="primary" id="bcSend">Kirim broadcast</button><h3>Terbaru</h3><div id="bcList"></div></section>
+<button class="primary" id="bcSend">Kirim broadcast</button><h3>Terbaru</h3><div id="bcList"></div><h3>Harga kredit (jumlah=harga, satu per baris)</h3><textarea id="prices" placeholder="5=Rp10.000"></textarea><button class="primary" id="priceSave">Simpan harga</button><h3>Ulasan member</h3><div id="revs"></div></section>
 </div>
 <script>
 const $=id=>document.getElementById(id)
 const all=s=>document.querySelectorAll(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let USERS=[],filter='all'
-async function api(path,body){
-  const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined})
+async function api(path,body,method){
+  const r=await fetch(path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined})
   if(r.status===401||r.status===403){location.replace('/');throw new Error('Akses ditolak')}
   const j=await r.json().catch(()=>({}))
   if(!r.ok)throw new Error(j.message||'Gagal ('+r.status+')')
@@ -221,7 +228,9 @@ async function loadData(){
 }
 async function loadBroadcasts(){
   const j=await api('/api/admin/broadcast')
-  $('bcList').innerHTML=j.items.map(b=>`<div class="item"><small>${new Date(b.created_at).toLocaleString('id-ID')}</small><div>${esc(b.message)}</div></div>`).join('')||'<p class="empty">Belum ada broadcast.</p>'
+  $('bcList').innerHTML=j.items.map(b=>`<div class="item"><small>${new Date(b.created_at).toLocaleString('id-ID')}</small><div>${esc(b.message)}</div><button class="mini danger" data-del="${b.id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada broadcast.</p>'
+  if(document.activeElement!==$('prices'))$('prices').value=j.prices.map(p=>p.credit+'='+p.price).join('\n')
+  $('revs').innerHTML=j.reviews.map(r=>`<div class="item"><b>${esc(r.users?.name||'Member')}</b> ${'★'.repeat(r.stars)}<div>${esc(r.body)}</div><button class="mini danger" data-rev="${r.user_id}">Hapus</button></div>`).join('')||'<p class="empty">Belum ada ulasan.</p>'
 }
 all('[data-tab]').forEach(b=>b.onclick=()=>{
   all('[data-tab]').forEach(x=>x.classList.toggle('on',x===b))
@@ -261,6 +270,14 @@ $('reply').onsubmit=async e=>{
 }
 document.querySelector('[data-tab=chat]').addEventListener('click',()=>syncChat().catch(e=>alert(e.message)))
 setInterval(()=>{if(!document.hidden&&$('v-chat').classList.contains('on'))syncChat().catch(()=>{})},4000)
+$('v-bc').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del],[data-rev]');if(!b||!confirm('Hapus ini?'))return
+  try{await api('/api/admin/broadcast',b.dataset.del?{id:b.dataset.del}:{review:b.dataset.rev},'DELETE');await loadBroadcasts()}catch(err){alert(err.message)}
+})
+$('priceSave').onclick=async()=>{
+  const prices=$('prices').value.split('\n').filter(x=>x.trim()).map(x=>{const[credit,...p]=x.split('=');return{credit:credit.trim(),price:p.join('=').trim()}})
+  try{await api('/api/admin/broadcast',{prices});alert('Harga disimpan')}catch(err){alert(err.message)}
+}
 $('search').oninput=renderUsers
 $('bcSend').onclick=async()=>{
   const message=$('bcText').value.trim();if(!message)return
@@ -269,6 +286,12 @@ $('bcSend').onclick=async()=>{
 $('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.replace('/login.html')}
 $('themeBtn').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=t;try{localStorage.setItem('am-theme',t)}catch(e){}}
 Promise.all([loadData(),loadBroadcasts()]).catch(err=>alert(err.message))
+</script>
+<script>
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id==='csFab')return
+const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span')
+s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`
+b.append(s);setTimeout(()=>s.remove(),600)})
 </script>
 </body>
 </html>

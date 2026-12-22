@@ -4,15 +4,28 @@ module.exports = async (req, res) => {
   try {
     const admin = await requireAdmin(req, res)
     if (!admin) return
+    const b = req.body || {}
     if (req.method === 'GET') {
-      const items = await sb('/rest/v1/broadcasts?select=id,message,created_at&order=created_at.desc&limit=20')
-      return json(res, 200, { ok: true, items })
+      const [items, price, reviews] = await Promise.all([
+        sb('/rest/v1/broadcasts?select=id,message,created_at&order=created_at.desc&limit=20'),
+        sb('/rest/v1/settings?key=eq.prices&select=value'),
+        sb('/rest/v1/reviews?select=user_id,stars,body,users(name)&order=created_at.desc&limit=50')
+      ])
+      return json(res, 200, { ok: true, items, prices: price[0]?.value || [], reviews })
     }
-    if (req.method !== 'POST') return json(res, 405, { ok: false, message: 'Method tidak diizinkan' })
-    const message = String(req.body?.message || '').trim()
-    if (!message) return json(res, 400, { ok: false, message: 'Pesan kosong' })
-    if (message.length > 500) return json(res, 400, { ok: false, message: 'Maksimal 500 karakter' })
-    await sb('/rest/v1/broadcasts', { method: 'POST', body: { message, created_by: admin.id } })
+    if (req.method === 'DELETE') {
+      const id = String(b.id || b.review || '')
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
+      await sb(b.review ? `/rest/v1/reviews?user_id=eq.${id}` : `/rest/v1/broadcasts?id=eq.${id}`, { method: 'DELETE' })
+    } else if (Array.isArray(b.prices)) {
+      const value = b.prices.slice(0, 8).map(p => ({ credit: Math.floor(Number(p.credit)), price: String(p.price || '').trim().slice(0, 30) }))
+      if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Format: jumlah=harga, satu per baris' })
+      await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'prices', value } })
+    } else {
+      const message = String(b.message || '').trim()
+      if (!message || message.length > 500) return json(res, 400, { ok: false, message: 'Pesan 1-500 karakter' })
+      await sb('/rest/v1/broadcasts', { method: 'POST', body: { message, created_by: admin.id } })
+    }
     json(res, 200, { ok: true })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }

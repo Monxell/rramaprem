@@ -149,6 +149,29 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 #tScene p{color:var(--dim);margin:0;animation:fadeUp .5s .25s both}
 .tmock{margin:30px auto 0;max-width:230px;padding:16px;border-radius:18px;background:var(--white);color:var(--on);font-weight:800;animation:popIn .6s both,tap 1.4s .8s ease-in-out infinite}
 @keyframes tap{50%{transform:scale(.93);box-shadow:0 0 0 12px rgba(74,222,128,.2)}}
+button,.mini,.item,.card,a{transition:transform .2s,box-shadow .2s,background-color .3s}
+button{position:relative;overflow:hidden}
+button:active,.item:active{transform:scale(.96)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;animation:rip .6s ease-out forwards;transform:scale(0)}
+@keyframes rip{to{transform:scale(2.5);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.wrap{padding-bottom:120px}
+#nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:416px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:24px;z-index:15}
+#nav button{border:0;background:none;color:var(--dim);border-radius:18px;padding:8px;font:700 12px var(--ui)}
+#nav button.on{background:var(--white);color:var(--on)}
+#csFab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+#chatBox{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:not([data-t=act]),body[data-tab=me] #v-manual>:not([data-t=me]){display:none!important}
+#v-manual>*{animation:rise .45s ease both}
+#pp{width:64px;height:64px;border-radius:50%;object-fit:cover}
+#pp[hidden]{display:none}
+#stars button{border:0;background:none;font-size:30px;color:var(--line);padding:4px}
+#stars button.on{color:var(--warn)}
+#tut{display:flex;flex-direction:column;aspect-ratio:9/16;max-width:270px;margin:0 auto 12px;border:8px solid #000;border-radius:36px;background:var(--bg);min-height:0}
+#tScene{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.mf,.mb{display:block;border-radius:14px;padding:12px;font-size:13px;animation:rise .5s both}
+.mf{border:1px solid var(--line);background:var(--card2);color:var(--dim);text-align:left}
+.mb{background:var(--white);color:var(--on);font-weight:800;animation:rise .5s .4s both,tap 1.4s 1s infinite}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -182,7 +205,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
       <p class="hint">Isi token dulu. Tekan ikon chat di kanan bawah untuk menghubungi admin.</p>
     </div>
     <div class="card" id="broadcastBox" hidden>
-      <b>Pengumuman</b>
+      <div class="row" style="justify-content:space-between"><b>Pengumuman</b><button class="mini" id="bcHide" type="button">Sembunyikan</button></div>
       <div id="bcMsgs" style="margin-top:10px"></div>
     </div>
 
@@ -250,12 +273,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
       <div class="stat"><div><small>Total aktivasi</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
       <div class="stat"><div><small>Hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
     </div>
-      <div class="card"><h2>Harga kredit</h2><p class="hint">1 kredit untuk 1 aktivasi.</p>
-      <div class="kvs"><b>5 kredit</b><span>Rp ...</span><button class="mini" type="button" data-buy="5 kredit">Beli</button></div>
-      <div class="kvs"><b>15 kredit</b><span>Rp ...</span><button class="mini" type="button" data-buy="15 kredit">Beli</button></div>
-      <div class="kvs"><b>50 kredit</b><span>Rp ...</span><button class="mini" type="button" data-buy="50 kredit">Beli</button></div>
-    </div>
-    <div class="card"><h2>Video tutorial</h2>
+      <div class="card"><h2>Video tutorial</h2>
       <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock">▶</div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
       <button class="primary" id="tPlay" type="button">Putar tutorial</button></div>
     <div class="card"><h2>Pertanyaan umum</h2>
@@ -264,11 +282,13 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
       <details class="faq"><summary>Aktivasi gagal, kredit saya hilang?</summary><p class="hint">Kredit dikembalikan kalau aktivasi gagal. Kalau tidak kembali, chat admin.</p></details>
       <details class="faq"><summary>Link login tidak masuk?</summary><p class="hint">Cek folder spam, tunggu beberapa menit, atau chat admin.</p></details>
     </div>
-    <div class="card"><h2>Testimoni</h2><p class="hint">Contoh tampilan, bukan ulasan pelanggan asli.</p>
-      <div class="item"><b>Rizky (contoh)</b><div>Prosesnya gampang, tinggal ikuti panduan.</div></div>
-      <div class="item"><b>Nadia (contoh)</b><div>Admin balas chat dengan jelas.</div></div>
-      <div class="item"><b>Fajar (contoh)</b><div>Aktivasi manual berhasil, Pro sudah aktif.</div></div>
-    </div>
+    <div class="card"><h2>Ulasan member</h2><div id="revList"></div></div>
+    <div class="card" data-t="me"><div class="row"><img id="pp" alt="" hidden><div><b id="pName"></b><br><small id="pInfo"></small></div></div>
+      <label for="ppFile">Foto profil</label><input type="file" id="ppFile" accept="image/*">
+      <label for="pNm">Nama</label><input id="pNm" maxlength="50"><button class="primary" id="pSave" type="button">Simpan profil</button></div>
+    <div class="card" data-t="me"><h2>Harga kredit</h2><div id="priceList"></div></div>
+    <div class="card" data-t="me"><h2>Ganti password</h2><input type="password" id="pOld" placeholder="Password lama"><input type="password" id="pNew" placeholder="Password baru"><button class="primary" id="pPw" type="button">Ganti password</button></div>
+    <div class="card" data-t="me"><h2>Beri ulasan</h2><div id="stars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div>
   </section>
 
   <!-- HASIL -->
@@ -323,6 +343,7 @@ input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
 
 </div>
 
+<nav id="nav"><button data-n="home">🏠 Beranda</button><button data-n="act">⚡ Aktivasi</button><button data-n="me">👤 Profil</button></nav>
 <script>
 const $ = id => document.getElementById(id)
 const API = ''
@@ -578,7 +599,7 @@ async function loadMe() {
     return location.replace('/login.html')
   }
   ME = j.user
-  renderMe()
+  renderMe(); renderExtra(j)
   document.body.style.visibility = 'visible'
 }
 async function loadBroadcasts() {
@@ -586,7 +607,10 @@ async function loadBroadcasts() {
   if (!r.ok) return
   const j = await r.json()
   const box = $('bcMsgs'); box.innerHTML = ''
-  $('broadcastBox').hidden = !j.items.length
+  let off = ''
+  try { off = localStorage.getItem('bc-off') } catch (e) {}
+  $('broadcastBox').hidden = !j.items.length || off === String(j.items[0].id)
+  $('bcHide').onclick = () => { $('broadcastBox').hidden = true; try { localStorage.setItem('bc-off', j.items[0].id) } catch (e) {} }
   j.items.forEach(x => {
     const d = document.createElement('div'); d.className = 'item'
     const s = document.createElement('small'); s.textContent = new Date(x.created_at).toLocaleString('id-ID')
@@ -638,11 +662,13 @@ let tick = 0
 setInterval(() => { tick++; if (!document.hidden && (!$('chatBox').hidden || tick % 5 === 0)) syncChat() }, 4000)
 /* tutorial animasi bersuara */
 const SCENES = [
-  ['Daftar atau masuk', 'Isi nama, email, dan password kamu.', 'Daftar'],
-  ['Isi kredit', 'Tekan ikon chat, lalu kirim pesan ke admin.', '💬 Chat admin'],
-  ['Aktivasi manual', 'Masukkan email, buka link di inbox atau spam, lalu tempel dan verifikasi.', 'Kirim Magic Link'],
-  ['Aktivasi otomatis', 'Pilih jumlah akun, lalu tekan Generate.', '⚡ Generate'],
-  ['Login di Alight Motion', 'Buka Akun Saya, pilih Masuk dengan Email, lalu ikuti menu Panduan.', 'Login']
+  ['Daftar akun', 'Di halaman login, tekan Daftar. Isi nama, email, dan password.', '<span class="mf">Nama kamu</span><span class="mf">email@gmail.com</span><span class="mf">******</span><span class="mb">Daftar</span>'],
+  ['Isi kredit', 'Tekan ikon chat hijau, pilih template tambah kredit, lalu kirim.', '<span class="mf">Saya mau tambah kredit</span><span class="mb">Kirim</span>'],
+  ['Buka Aktivasi', 'Tekan menu Aktivasi di bagian bawah. Pilih Manual atau Otomatis.', '<span class="mb">Aktivasi</span>'],
+  ['Manual: kirim link', 'Masukkan email pribadi kamu, lalu tekan Kirim Magic Link.', '<span class="mf">email@gmail.com</span><span class="mb">Kirim Magic Link</span>'],
+  ['Manual: verifikasi', 'Buka Gmail atau folder spam, salin link, tempel, lalu tekan Verifikasi.', '<span class="mf">https://link-dari-email</span><span class="mb">Verifikasi</span>'],
+  ['Otomatis', 'Pilih jumlah akun, lalu tekan Generate. Salin email hasilnya.', '<span class="mf">Jumlah: 1</span><span class="mb">Generate</span>'],
+  ['Login Alight Motion', 'Buka Akun Saya, pilih Masuk dengan Email, masukkan email, lalu tekan Login.', '<span class="mf">Email hasil aktivasi</span><span class="mb">Login</span>'],
 ]
 let tRun = 0
 const tts = window.speechSynthesis
@@ -652,7 +678,7 @@ function scene(i, run) {
   if (i >= SCENES.length) return stopTut()
   const [title, text, mock] = SCENES[i]
   $('tBar').innerHTML = SCENES.map((x, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('')
-  $('tScene').innerHTML = '<div class="tmock">' + mock + '</div><b>' + title + '</b><p>' + text + '</p>'
+  $('tScene').innerHTML = '<b>' + title + '</b><p>' + text + '</p>' + mock
   const start = Date.now()
   let done = false
   const next = () => { if (done) return; done = true; setTimeout(() => scene(i + 1, run), Math.max(600, 3500 - (Date.now() - start))) }
@@ -671,6 +697,68 @@ $('tPlay').onclick = () => {
   stopTut(); $('tPlay').dataset.on = '1'; $('tPlay').textContent = 'Berhenti'
   scene(0, tRun)
 }
+/* tiga menu bawah */
+const home = $('v-manual')
+;[...home.children].forEach(el => {
+  if (!el.dataset.t) el.dataset.t = el.matches('#broadcastBox,#memberBox,#noTokenCard') || el.querySelector('#tut,.faq,#revList') ? 'home' : 'act'
+})
+home.prepend($('broadcastBox'))
+function setTab(t) {
+  showView('home'); document.body.dataset.tab = t
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.n === t))
+  scrollTo({ top: 0, behavior: 'smooth' })
+}
+document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => setTab(b.dataset.n) })
+function line(parent, tag, text) { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el }
+function renderExtra(j) {
+  $('pName').textContent = ME.name || '(tanpa nama)'
+  $('pInfo').textContent = ME.role + ' · sisa kredit: ' + (ME.role === 'admin' ? '∞' : ME.tokens)
+  if (document.activeElement !== $('pNm') && !$('pNm').value) $('pNm').value = ME.name || ''
+  if (ME.avatar) { $('pp').src = ME.avatar; $('pp').hidden = false }
+  $('priceList').innerHTML = ''
+  j.prices.forEach(p => {
+    const d = document.createElement('div'); d.className = 'kvs'
+    line(d, 'b', p.credit + ' kredit'); line(d, 'span', p.price)
+    const b = line(d, 'button', 'Beli'); b.className = 'mini'
+    b.onclick = () => { openChat(); $('chatInput').value = 'Saya mau beli ' + p.credit + ' kredit (' + p.price + ')' }
+    $('priceList').append(d)
+  })
+  if (!j.prices.length) line($('priceList'), 'p', 'Harga belum diatur. Chat admin.')
+  $('revList').innerHTML = ''
+  j.reviews.forEach(r => {
+    const d = document.createElement('div'); d.className = 'item'
+    line(d, 'b', r.users?.name || 'Member'); line(d, 'div', '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars)).style.color = 'var(--warn)'; line(d, 'div', r.body)
+    $('revList').append(d)
+  })
+  if (!j.reviews.length) line($('revList'), 'p', 'Belum ada ulasan. Jadilah yang pertama dari menu Profil.')
+}
+async function saveMe(body, ok) {
+  const r = await fetch('/api/me', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null)
+  const j = r ? await r.json().catch(() => ({})) : {}
+  alert(r && r.ok ? ok : j.message || 'Gagal menyimpan')
+  if (r && r.ok) loadMe()
+}
+let avatar = '', stars = 0
+$('ppFile').onchange = () => {
+  const f = $('ppFile').files[0]; if (!f) return
+  const img = new Image()
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 160
+    const m = Math.min(img.width, img.height)
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160)
+    avatar = c.toDataURL('image/jpeg', .8); $('pp').src = avatar; $('pp').hidden = false
+    URL.revokeObjectURL(img.src)
+  }
+  img.src = URL.createObjectURL(f)
+}
+$('pSave').onclick = () => saveMe({ action: 'profile', name: $('pNm').value, avatar }, 'Profil disimpan')
+$('pPw').onclick = () => saveMe({ action: 'password', old: $('pOld').value, password: $('pNew').value }, 'Password diganti')
+document.querySelectorAll('#stars button').forEach(b => { b.onclick = () => {
+  stars = Number(b.dataset.s)
+  document.querySelectorAll('#stars button').forEach(x => x.classList.toggle('on', Number(x.dataset.s) <= stars))
+} })
+$('rvSend').onclick = () => saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya')
+setTab('home')
 $('adminBtn').onclick = () => { location.href = '/admin' }
 $('logoutBtn').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {})
@@ -678,6 +766,12 @@ $('logoutBtn').onclick = async () => {
 }
 setMode('manual'); showStep(1); renderStats(); renderHistory()
 loadMe(); loadBroadcasts()
+</script>
+<script>
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.id==='csFab')return
+const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span')
+s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`
+b.append(s);setTimeout(()=>s.remove(),600)})
 </script>
 </body>
 </html>

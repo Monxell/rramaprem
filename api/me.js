@@ -1,9 +1,42 @@
-const { requireUser, json } = require('../lib/core')
+const { sb, requireUser, hashPassword, verifyPassword, json } = require('../lib/core')
+const upsert = (table, body) => sb('/rest/v1/' + table, { method: 'POST', prefer: 'resolution=merge-duplicates', body })
 
 module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   try {
     const u = await requireUser(req, res)
     if (!u) return
-    json(res, 200, { ok: true, user: u })
+    const me = `/rest/v1/users?id=eq.${u.id}`
+    const fail = message => json(res, 400, { ok: false, message })
+    if (req.method === 'POST') {
+      const b = req.body || {}
+      if (b.action === 'profile') {
+        const name = String(b.name || '').trim().slice(0, 50)
+        if (name.length < 2) return fail('Nama minimal 2 huruf')
+        const patch = { name }
+        if (b.avatar) {
+          if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.avatar) || b.avatar.length > 60000) return fail('Foto tidak valid')
+          patch.avatar = b.avatar
+        }
+        await sb(me, { method: 'PATCH', body: patch })
+      } else if (b.action === 'password') {
+        const [row] = await sb(me + '&select=password_hash')
+        if (!verifyPassword(String(b.old || ''), row.password_hash)) return fail('Password lama salah')
+        if (String(b.password || '').length < 6) return fail('Password baru minimal 6 karakter')
+        await sb(me, { method: 'PATCH', body: { password_hash: hashPassword(String(b.password)) } })
+      } else if (b.action === 'review') {
+        const stars = Math.floor(Number(b.stars)), body = String(b.body || '').trim().slice(0, 200)
+        if (!(stars >= 1 && stars <= 5) || !body) return fail('Pilih bintang dan tulis ulasan')
+        await upsert('reviews', { user_id: u.id, stars, body })
+      } else return fail('Aksi tidak dikenal')
+      return json(res, 200, { ok: true })
+    }
+    const safe = p => p.catch(e => { console.error(e.message); return [] })
+    const [[profile], [price], reviews] = await Promise.all([
+      safe(sb(me + '&select=name,avatar')),
+      safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
+      safe(sb('/rest/v1/reviews?select=stars,body,users(name)&order=created_at.desc&limit=10'))
+    ])
+    json(res, 200, { ok: true, user: { ...u, ...profile }, prices: price?.value || [], reviews })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }
