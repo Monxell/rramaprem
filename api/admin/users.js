@@ -17,6 +17,18 @@ module.exports = async (req, res) => {
     }
     const admin = await requireAdmin(req, res)
     if (!admin) return
+    // riwayat top up: pembayaran QRIS lunas digabung dengan tambahan manual dari admin
+    if (req.query.topups) {
+      const [paid, manual] = await Promise.all([
+        sb('/rest/v1/payments?status=eq.paid&select=credit,total,paid_at,users(name,email)&order=paid_at.desc&limit=50'),
+        sb(`/rest/v1/token_logs?reason=eq.${encodeURIComponent('Ditambah admin')}&select=delta,created_at,users(name,email)&order=id.desc&limit=50`)
+      ])
+      const topups = [
+        ...paid.map(p => ({ user: p.users, credit: p.credit, total: p.total, at: p.paid_at })),
+        ...manual.map(l => ({ user: l.users, credit: l.delta, total: null, at: l.created_at }))
+      ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 50)
+      return json(res, 200, { ok: true, topups })
+    }
     const h = String(req.query.history || '')
     if (h) {
       if (!/^[0-9a-f-]{36}$/i.test(h)) return json(res, 400, { ok: false, message: 'ID tidak valid' })

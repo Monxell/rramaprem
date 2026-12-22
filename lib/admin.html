@@ -204,6 +204,11 @@ input,textarea,select{font-size:16px!important}
 #findForm{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 #findForm input{flex:1;min-width:0;width:auto;margin:0}
 #findForm button{flex:none;margin:0;padding:0 18px}
+.scroll{max-height:360px;overflow-y:auto}
+.lb{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lb img,.lb .noimg{width:36px;height:36px;flex:none;border-radius:50%;object-fit:cover;background:var(--card2)}
+.lb>b{width:24px;flex:none;text-align:center}
+.lb span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('am-theme')||'dark'}catch(e){}</script>
 </head>
@@ -226,6 +231,8 @@ input,textarea,select{font-size:16px!important}
 <div class="stat"><small>Member tanpa token</small><b id="s-empty">–</b></div>
 </div>
 <div class="card"><h2>Aktivasi 7 hari</h2><div class="bars" id="bars"></div></div>
+<div class="card"><h2>Leaderboard aktivasi</h2><div class="chips" id="lbTabs"><button class="mini on" data-p="week">Minggu ini</button><button class="mini" data-p="month">Bulan ini</button><button class="mini" data-p="all">Semua</button></div><div class="scroll" id="lbList"><p class="empty">Memuat...</p></div></div>
+<div class="card"><h2>Riwayat top up kredit</h2><div class="scroll" id="topList"><p class="empty">Memuat...</p></div></div>
 </section>
 
 <section class="view card" id="v-mem"><h2>Cari akun aktivasi</h2>
@@ -294,7 +301,22 @@ setInterval(async()=>{
   if(document.hidden||!known||document.activeElement?.matches('input,textarea,select'))return
   try{const j=await api('/api/admin/users');if(j.items.some(u=>!known.has(u.id)))await loadData()}catch{}
 },30000)
+let lbPeriod='week'
+const face=a=>String(a||'').match(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/)?`<img src="${a}" alt="">`:'<svg class="noimg" viewBox="0 0 24 24" fill="#8a8a9c" aria-hidden="true"><circle cx="12" cy="9.5" r="4.25"/><path d="M5 21c.6-3.6 3.6-5.5 7-5.5s6.4 1.9 7 5.5z"/></svg>'
+async function loadBoard(){
+  const p=lbPeriod
+  try{const j=await api('/api/me?board='+p);if(p!==lbPeriod)return
+    $('lbList').innerHTML=!j.board?'<p class="empty">Data belum tersedia. Jalankan supabase.sql.</p>':j.board.map((x,i)=>`<div class="lb"><b>${i+1}</b>${face(x.avatar)}<span>${esc(x.name||'Member')}</span><small>${Number(x.total)} aktivasi</small></div>`).join('')||'<p class="empty">Belum ada aktivasi.</p>'
+  }catch(e){$('lbList').innerHTML='<p class="empty">'+esc(e.message)+'</p>'}
+}
+async function loadTopups(){
+  try{const j=await api('/api/admin/users?topups=1')
+    $('topList').innerHTML=j.topups.map(t=>`<div class="log"><div>${esc(t.user?.name||t.user?.email||'Member')}<small>${t.total?'QRIS, Rp'+Number(t.total).toLocaleString('id-ID'):'Ditambah admin'}</small><small>${new Date(t.at).toLocaleString('id-ID')}</small></div><b class="up">+${Number(t.credit)} kredit</b></div>`).join('')||'<p class="empty">Belum ada top up.</p>'
+  }catch(e){$('topList').innerHTML='<p class="empty">'+esc(e.message)+'</p>'}
+}
+$('lbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lbPeriod=b.dataset.p;all('#lbTabs button').forEach(x=>x.classList.toggle('on',x===b));$('lbList').innerHTML='<p class="empty">Memuat...</p>';loadBoard()}
 async function loadData(){
+  loadBoard();loadTopups()
   const j=await api('/api/admin/users')
   USERS=j.items;renderUsers();drawNew()
   const s=j.stats
