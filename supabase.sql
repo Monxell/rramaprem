@@ -204,3 +204,19 @@ begin
 end $$;
 revoke execute on function public.settle_payment(text) from public, anon, authenticated;
 grant execute on function public.settle_payment(text) to service_role;
+
+-- ===== LEADERBOARD AKTIVASI (10 teratas, tanpa admin dan akun dibanned) =====
+drop function if exists public.leaderboard();
+create or replace function public.leaderboard(since timestamptz default null)
+returns table (name text, avatar text, total bigint) language sql stable as $$
+  select u.name, u.avatar, count(*) as total
+  from public.activations a
+  join public.users u on u.id = a.user_id
+  where u.role = 'member' and not u.banned
+    and (since is null or a.created_at >= since)
+  group by u.id, u.name, u.avatar
+  order by total desc, max(a.created_at)
+  limit 10;
+$$;
+revoke execute on function public.leaderboard(timestamptz) from public, anon, authenticated;
+grant execute on function public.leaderboard(timestamptz) to service_role;

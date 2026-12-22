@@ -75,6 +75,9 @@ html #nav button.on i{animation:uiPop .3s}
   })
 })()
 
+// gulir halus dari JavaScript tidak bisa dimatikan lewat CSS
+window.gerak = () => document.documentElement.hasAttribute('data-lite') ? 'instant' : 'smooth'
+
 /* mode ringan untuk HP lambat: tanpa animasi, transisi, bayangan, dan latar kotak-kotak */
 ;(() => {
   try { if (localStorage.getItem('am-lite')) document.documentElement.setAttribute('data-lite', '') } catch {}
@@ -82,6 +85,7 @@ html #nav button.on i{animation:uiPop .3s}
   css.textContent = `
 :root[data-lite] *,:root[data-lite] *::before,:root[data-lite] *::after{animation:none!important;transition:none!important;box-shadow:none!important;scroll-behavior:auto!important}
 :root[data-lite] body{background-image:none!important}
+:root[data-lite] :is(button,.stat,.item):is(:hover,:active){transform:none!important;scale:none!important;translate:none!important}
 :root[data-lite] .wrap>.head{box-shadow:0 -30px 0 var(--bg)!important}
 :root[data-lite] .genlog li.run::before,:root[data-lite] .spin,:root[data-lite] button.primary:disabled::before{animation:spin .8s linear infinite!important}`
   document.head.append(css)
