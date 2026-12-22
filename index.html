@@ -177,6 +177,45 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
 .mf,.mb{display:block;border-radius:14px;padding:12px;font-size:13px;animation:rise .5s both}
 .mf{border:1px solid var(--line);background:var(--card2);color:var(--dim);text-align:left}
 .mb{background:var(--white);color:var(--on);font-weight:800;animation:rise .5s .4s both,tap 1.4s 1s infinite}
+/* nav */
+#nav{gap:4px;padding:8px 6px}
+#nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;overflow:visible;outline:none}
+#nav button i{display:grid;place-items:center;width:56px;height:30px;border-radius:99px;transition:background-color .25s,color .25s}
+#nav button.on{background:none;color:var(--ink)}
+#nav button.on i{background:var(--white);color:var(--on)}
+#nav button:focus-visible i{outline:2px solid var(--dim)}
+#nav .ic{width:20px;height:20px}
+#nav .rip{display:none}
+/* profil */
+.phero{text-align:center;padding-top:26px}
+.ava{position:relative;width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
+.ava>.ic{width:44px;height:44px;stroke-width:1.5}
+#pp{position:absolute;inset:0;width:100%;height:100%}
+.ava .cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;margin:0;border-radius:50%;background:var(--white);color:var(--on);border:3px solid var(--card);display:grid;place-items:center;cursor:pointer}
+.cam .ic{width:15px;height:15px}
+.phero h2{margin:0;word-break:break-word}
+.pmail{color:var(--dim);font-size:13px;word-break:break-all}
+.pstats{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.pstats div+div{border-left:1px dashed var(--line)}
+.pstats b{display:block;font-size:20px;font-weight:800}
+.pstats small{color:var(--dim)}
+.ptitle{color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:18px 6px 8px}
+.plist{padding:4px 18px}
+.prow summary,.pout{display:flex;align-items:center;gap:14px;padding:16px 0;font:700 14px var(--ui);cursor:pointer;list-style:none}
+.prow summary::-webkit-details-marker{display:none}
+.plist>*+*{border-top:1px solid var(--line)}
+.chev{margin-left:auto;color:var(--dim);transition:transform .2s}
+.prow[open] .chev{transform:rotate(90deg)}
+.pbody{padding-bottom:16px}
+.pout{width:100%;border:0;border-radius:0;background:none;color:var(--err)}
+.plist>.pout{border-top:1px solid var(--line)}
+/* kontrol tutorial */
+.tctl{display:flex;align-items:center;gap:10px}
+.tctl .primary{flex:1;width:auto}
+.tctl .ibtn{width:52px;height:52px;flex:none}
+.tctl .ibtn:disabled{opacity:.35;cursor:default}
+.tcount{text-align:center;color:var(--dim);font:500 12px var(--mono);margin-top:10px}
+.tmock .ic{width:28px;height:28px;fill:currentColor;display:block;margin:auto}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -279,8 +318,9 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
       <div class="stat"><div><small>Hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
     </div>
       <div class="card"><h2>Video tutorial</h2>
-      <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock">▶</div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
-      <button class="primary" id="tPlay" type="button">Putar tutorial</button></div>
+      <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
+      <div class="tctl"><button class="ibtn" id="tPrev" type="button" aria-label="Sebelumnya" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="primary" id="tPlay" type="button">Putar tutorial</button><button class="ibtn" id="tNext" type="button" aria-label="Berikutnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="tcount" id="tCount">7 langkah</div></div>
     <div class="card"><h2>Pertanyaan umum</h2>
       <details class="faq"><summary>Bagaimana login di Alight Motion?</summary><p class="hint">Buka Akun Saya, pilih Masuk dengan Email, lalu ikuti panduan di menu Panduan.</p></details>
       <details class="faq"><summary>Berapa lama masa aktif Pro?</summary><p class="hint">Tanggal berlaku tampil di kartu hasil setelah aktivasi berhasil.</p></details>
@@ -288,12 +328,26 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
       <details class="faq"><summary>Link login tidak masuk?</summary><p class="hint">Cek folder spam, tunggu beberapa menit, atau chat admin.</p></details>
     </div>
     <div class="card"><h2>Ulasan member</h2><div id="revList"></div></div>
-    <div class="card" data-t="me"><div class="row"><img id="pp" alt="" hidden><div><b id="pName"></b><br><small id="pInfo"></small></div></div>
-      <label for="ppFile">Foto profil</label><input type="file" id="ppFile" accept="image/*">
-      <label for="pNm">Nama</label><input id="pNm" maxlength="50"><button class="primary" id="pSave" type="button">Simpan profil</button></div>
-    <div class="card" data-t="me"><h2>Harga kredit</h2><div id="priceList"></div></div>
-    <div class="card" data-t="me"><h2>Ganti password</h2><input type="password" id="pOld" placeholder="Password lama"><input type="password" id="pNew" placeholder="Password baru"><button class="primary" id="pPw" type="button">Ganti password</button></div>
-    <div class="card" data-t="me"><h2>Beri ulasan</h2><div id="stars"><button type="button" data-s="1">★</button><button type="button" data-s="2">★</button><button type="button" data-s="3">★</button><button type="button" data-s="4">★</button><button type="button" data-s="5">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div>
+    <div data-t="me" id="profile">
+      <div class="card phero">
+        <div class="ava"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><img id="pp" alt="Foto profil" hidden>
+          <label for="ppFile" class="cam" aria-label="Ganti foto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label>
+          <input type="file" id="ppFile" accept="image/*" hidden></div>
+        <h2 id="pName"></h2><div class="pmail" id="pMail"></div>
+        <div class="pstats"><div><b id="pCred">0</b><small>Sisa kredit</small></div><div><b id="pRole">-</b><small>Status</small></div></div>
+      </div>
+      <div class="ptitle">Akun</div>
+      <div class="card plist">
+        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Edit profil</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><label for="pNm">Nama</label><input id="pNm" maxlength="50"><button class="primary" id="pSave" type="button">Simpan profil</button></div></details>
+        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span>Ganti password</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><input type="password" id="pOld" placeholder="Password lama"><input type="password" id="pNew" placeholder="Password baru"><button class="primary" id="pPw" type="button">Ganti password</button></div></details>
+      </div>
+      <div class="ptitle">Lainnya</div>
+      <div class="card plist">
+        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList"></div></div></details>
+        <details class="prow" name="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
+        <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Keluar</span></button>
+      </div>
+    </div>
   </section>
 
   <!-- HASIL -->
@@ -348,7 +402,7 @@ body[data-tab=home] #v-manual>:not([data-t=home]),body[data-tab=act] #v-manual>:
 
 </div>
 
-<nav id="nav"><button data-n="home">🏠 Beranda</button><button data-n="act">⚡ Aktivasi</button><button data-n="me">👤 Profil</button></nav>
+<nav id="nav"><button data-n="home" type="button"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></i><span>Beranda</span></button><button data-n="act" type="button"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><span>Aktivasi</span></button><button data-n="me" type="button"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></i><span>Profil</span></button></nav>
 <script>
 const $ = id => document.getElementById(id)
 const API = ''
@@ -678,12 +732,30 @@ const SCENES = [
 let tRun = 0
 const tts = window.speechSynthesis
 function stopTut() { tRun++; if (tts) tts.cancel(); $('tPlay').textContent = 'Putar tutorial'; $('tPlay').dataset.on = '' }
+let tIdx = -1
+function draw(i) {
+  const [title, text, mock] = SCENES[tIdx = i]
+  $('tBar').innerHTML = SCENES.map((x, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('')
+  $('tScene').innerHTML = '<b>' + title + '</b><p>' + text + '</p>' + mock
+  $('tCount').textContent = (i + 1) + ' / ' + SCENES.length
+  $('tPrev').disabled = i <= 0
+  $('tNext').disabled = i >= SCENES.length - 1
+  return [title, text]
+}
+function jump(d) {
+  const i = Math.min(SCENES.length - 1, Math.max(0, tIdx + d))
+  const playing = $('tPlay').dataset.on
+  stopTut()
+  if (!playing) return draw(i)
+  $('tPlay').dataset.on = '1'; $('tPlay').textContent = 'Berhenti'
+  scene(i, tRun)
+}
+$('tPrev').onclick = () => jump(-1)
+$('tNext').onclick = () => jump(1)
 function scene(i, run) {
   if (run !== tRun) return
   if (i >= SCENES.length) return stopTut()
-  const [title, text, mock] = SCENES[i]
-  $('tBar').innerHTML = SCENES.map((x, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('')
-  $('tScene').innerHTML = '<b>' + title + '</b><p>' + text + '</p>' + mock
+  const [title, text] = draw(i)
   const start = Date.now()
   let done = false
   const next = () => { if (done) return; done = true; setTimeout(() => scene(i + 1, run), Math.max(600, 3500 - (Date.now() - start))) }
@@ -717,7 +789,9 @@ document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => setTab
 function line(parent, tag, text) { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el }
 function renderExtra(j) {
   $('pName').textContent = ME.name || '(tanpa nama)'
-  $('pInfo').textContent = ME.role + ' · sisa kredit: ' + (ME.role === 'admin' ? '∞' : ME.tokens)
+  $('pMail').textContent = ME.email || ''
+  $('pCred').textContent = ME.role === 'admin' ? '∞' : ME.tokens
+  $('pRole').textContent = ME.role === 'admin' ? 'Admin' : 'Member'
   if (document.activeElement !== $('pNm') && !$('pNm').value) $('pNm').value = ME.name || ''
   if (ME.avatar) { $('pp').src = ME.avatar; $('pp').hidden = false }
   $('priceList').innerHTML = ''
@@ -753,6 +827,8 @@ $('ppFile').onchange = () => {
     c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160)
     avatar = c.toDataURL('image/jpeg', .8); $('pp').src = avatar; $('pp').hidden = false
     URL.revokeObjectURL(img.src)
+    if ((ME?.name || '').length >= 2) saveMe({ action: 'profile', name: ME.name, avatar }, 'Foto profil disimpan')
+    else alert('Isi nama di Edit profil, lalu tekan Simpan profil')
   }
   img.src = URL.createObjectURL(f)
 }
@@ -764,6 +840,7 @@ document.querySelectorAll('#stars button').forEach(b => { b.onclick = () => {
 } })
 $('rvSend').onclick = () => saveMe({ action: 'review', stars, body: $('rvText').value }, 'Terima kasih atas ulasannya')
 setTab('home')
+$('pOut').onclick = () => $('logoutBtn').click()
 $('adminBtn').onclick = () => { location.href = '/admin' }
 $('logoutBtn').onclick = async () => {
   await fetch('/api/logout', { method: 'POST' }).catch(() => {})
