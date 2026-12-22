@@ -14,7 +14,7 @@ html #nav{animation:uiUp .45s .15s backwards}
 html #chatBox,html .cs{animation:uiPop .28s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:bottom right}
 html #csFab,html .fab{animation:uiPop .4s .2s backwards}
 html #dlg{animation:uiFade .2s backwards}
-html #priceRows>*,html .bub,html #users>*,html #threads>*,html #bcList>*,html #revs>*,html #priceList>*,html #hist>*{animation:uiUp .3s backwards}
+html #priceRows>*,html .bub,html #users>*,html #threads>*,html #bcList>*,html #revs>*,html #homeList>*,html #hist>*{animation:uiUp .3s backwards}
 html #nav button.on i{animation:uiPop .3s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`
   document.head.append(css)

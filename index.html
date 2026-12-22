@@ -301,6 +301,7 @@ input,textarea,select{font-size:16px!important}
 .faq summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .faq[open]:not(.closing) summary::after{transform:rotate(225deg)}
 .hprice summary::after,.faq summary::after,.prow .chev{transition:transform .36s cubic-bezier(.32,.72,0,1)}
+.packs .pbuy button:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -333,6 +334,7 @@ input,textarea,select{font-size:16px!important}
       <button class="primary" id="goAct" type="button" style="margin-top:12px">Aktivasi sekarang</button>
       <details class="hprice"><summary>Daftar harga kredit</summary><div id="homeList" class="packs"></div></details>
     </div>
+    <div class="card" id="payCard" data-t="home" style="border-color:var(--warn)" hidden><b>Tagihan belum dibayar</b><p class="hint" id="payCardText"></p><button class="primary" id="payResume" type="button">Lanjutkan pembayaran</button></div>
     <div class="card" id="guestCard" data-t="home" hidden><h1>Aktivasi Alight Motion <span class="pro">Pro</span></h1><p class="hint">Lihat-lihat dulu. Masuk atau daftar saat mau aktivasi.</p><button class="primary" id="guestBtn" type="button">Masuk / Daftar</button></div>
     <div class="card" id="downCard" style="border-color:var(--warn)" hidden><h2>Aktivasi sedang gangguan</h2><p class="hint" id="downText"></p></div>
     <div class="card" id="lowCard" data-t="home" hidden><b id="lowText"></b><p class="hint">Isi lagi sebelum habis supaya aktivasi tidak terhenti.</p><button class="primary" id="lowBtn" type="button">Lihat harga kredit</button></div>
@@ -438,7 +440,6 @@ input,textarea,select{font-size:16px!important}
       </div>
       <div class="ptitle">Lainnya</div>
       <div class="card plist">
-        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1110.3 18M7 6h1v4"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList" class="packs"></div></div></details>
         <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
         <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
       </div>
@@ -789,7 +790,7 @@ async function activate(path, data) {
   return r.ok ? j : { ...j, ok: false, stop: true }
   } finally { activating-- }
 }
-function showPrices() { setTab('home'); const d = $('homeList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+function showPrices() { setTab('home'); const d = $('homeList').closest('details'); if (!d.open || d.classList.contains('closing')) d.querySelector('summary').click(); setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
 /* bayar QRIS */
 let payTimer = null
 function closePay() { clearTimeout(payTimer); payTimer = null; $('payBox').hidden = true }
@@ -800,8 +801,13 @@ function showPay(pay, sandbox) {
   $('payTotal').textContent = 'Rp' + pay.total.toLocaleString('id-ID')
   $('payInfo').textContent = (sandbox ? 'MODE UJI: token tidak akan ditambah. ' : '') + 'Bayar sebelum ' + new Date(pay.expired).toLocaleTimeString('id-ID') + '. Status dicek otomatis.'
 }
+function payCard(pay) {
+  $('payCard').hidden = !pay
+  if (pay) $('payCardText').textContent = pay.credit + ' kredit, Rp' + pay.total.toLocaleString('id-ID') + '. Berlaku sampai ' + new Date(pay.expired).toLocaleTimeString('id-ID') + '.'
+}
 function payResult(j) {
-  if (j.state === 'pending') return
+  if (j.state === 'pending') return payCard(j.pay)
+  if (j.state) payCard(null)
   closePay()
   if (j.state === 'paid') { toast('Pembayaran masuk, ' + j.credit + ' kredit ditambahkan', 'ok'); loadMe() }
   else if (j.state === 'expired') toast('Tagihan kedaluwarsa, buat tagihan baru', 'err')
@@ -812,7 +818,7 @@ async function bayar(action, credit, silent) {
   const r = await fetch('/api/bayar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, credit }) }).catch(() => null)
   const j = r ? await r.json().catch(() => ({})) : {}
   if (!r?.ok) { if (!silent) toast(j.message || 'Pembayaran gagal diproses', 'err'); return j }
-  if (action === 'create' && j.pay) { showPay(j.pay, j.sandbox); pollPay() } else payResult(j)
+  if (action === 'create' && j.pay) { payCard(j.pay); showPay(j.pay, j.sandbox); pollPay() } else payResult(j)
   return j
 }
 function pollPay() {
@@ -823,6 +829,7 @@ function pollPay() {
   }, 4000)
 }
 $('payClose').onclick = closePay
+$('payResume').onclick = once(async () => { const j = await bayar('check'); if (j.state === 'pending') { showPay(j.pay); pollPay() } })
 $('payCheck').onclick = once(async () => { const j = await bayar('check'); if (j.state === 'pending') toast('Belum ada pembayaran masuk') })
 $('payCancel').onclick = once(async () => { await bayar('cancel') })
 // pembayaran yang selesai saat web ditutup tetap dimasukkan begitu member membuka web lagi
@@ -1056,7 +1063,14 @@ function drawPacks(box, prices) {
     const kanan = line(d, 'div', ''); kanan.className = 'pbuy'
     line(kanan, 'strong', p.price)
     const b = line(kanan, 'button', 'Beli'); b.type = 'button'
-    b.onclick = once(async () => { if (!ME) return needLogin(); await bayar('create', p.credit) })
+    b.onclick = once(async () => {
+      if (!ME) return needLogin()
+      // semua tombol Beli dikunci supaya tidak membuat dua tagihan sekaligus
+      const semua = box.querySelectorAll('.pbuy button')
+      semua.forEach(x => x.disabled = true); b.textContent = 'Memproses...'
+      try { await bayar('create', p.credit) }
+      finally { semua.forEach(x => x.disabled = false); b.textContent = 'Beli' }
+    })
     box.append(d)
   })
   if (!prices.length) line(box, 'p', 'Harga belum diatur. Chat admin.')
@@ -1072,7 +1086,7 @@ function renderExtra(j) {
   if (document.activeElement !== $('pNm') && !$('pNm').value) $('pNm').value = ME.name || ''
   if (ME.avatar) { $('pp').src = ME.avatar; $('pp').hidden = false }
   }
-  drawPacks($('priceList'), j.prices); drawPacks($('homeList'), j.prices)
+  drawPacks($('homeList'), j.prices)
   $('revList').innerHTML = ''
   j.reviews.forEach(r => {
     const d = document.createElement('div'); d.className = 'item'

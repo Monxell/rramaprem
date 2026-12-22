@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
       const status = await getStatus()
       if (status.down) return json(res, 503, { ok: false, message: status.message })
       tokens = await sb('/rest/v1/rpc/consume_token', { method: 'POST', body: { uid: u.id } })
-      if (tokens === null || tokens === undefined) return json(res, 402, { ok: false, message: 'Token kamu habis. Isi token dulu lewat WA admin 087797745709.' })
+      if (tokens === null || tokens === undefined) return json(res, 402, { ok: false, message: 'Token kamu habis. Beli kredit lewat QRIS di Beranda.' })
       used = logToken(u.id, -1, tokens, 'Dipakai aktivasi') // dicatat sambil proxy berjalan
     }
     let j, good = false
