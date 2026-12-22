@@ -17,7 +17,7 @@ async function forcepay(action, body) {
 const rupiah = s => Number(String(s).replace(/\D/g, '')) * (/\d\s*(rb|ribu|k)\b/i.test(s) ? 1000 : 1)
 const setStatus = (inv, status) => sb(`/rest/v1/payments?invoice_id=eq.${encodeURIComponent(inv)}&status=eq.pending`, { method: 'PATCH', body: { status } })
 const pendingOf = uid => sb(`/rest/v1/payments?user_id=eq.${uid}&status=eq.pending&select=invoice_id,credit,amount,total,qris_image,expired_at`).then(r => r[0])
-const view = p => ({ invoice: p.invoice_id, credit: p.credit, total: p.total, qris: p.qris_image, expired: p.expired_at })
+const view = p => ({ invoice: p.invoice_id, credit: p.credit, amount: p.amount, total: p.total, qris: p.qris_image, expired: p.expired_at })
 
 // tanya status resmi ke ForcePay; token hanya ditambah kalau benar-benar lunas
 async function sync(p) {
@@ -62,9 +62,10 @@ module.exports = async (req, res) => {
     if (p) {
       const s = await sync(p)
       if (s.state === 'paid') return json(res, 200, { ok: true, ...s })
-      if (s.state === 'pending' && p.amount === amount && p.credit === Number(credit)) return json(res, 200, { ok: true, ...s })
-      if (s.state === 'pending' || s.state === 'sandbox') {
-        await forcepay('cancel', { invoice: p.invoice_id }).catch(e => { if (s.state === 'pending') throw e })
+      // tagihan yang masih menunggu harus diselesaikan dulu, paket lain tidak membuat tagihan baru
+      if (s.state === 'pending') return json(res, 200, { ok: true, ...s })
+      if (s.state === 'sandbox') {
+        await forcepay('cancel', { invoice: p.invoice_id }).catch(() => {})
         await setStatus(p.invoice_id, 'cancelled')
       }
     }

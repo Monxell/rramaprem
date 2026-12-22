@@ -283,8 +283,14 @@ input,textarea,select{font-size:16px!important}
 .logbox .genlog li:not(:last-child)::after{content:"";position:absolute;left:8px;top:28px;bottom:-6px;width:2px;background:var(--line)}
 .logbox .genlog li span{flex:1;min-width:0;word-break:break-word}
 .logbox .genlog li small{flex:none;font:600 11px var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
-#payBox{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7);overflow:auto}
+#payBox{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;align-content:safe center;padding:20px;background:rgba(0,0,0,.7);overflow:auto}
 #payBox[hidden]{display:none}
+.ptimer{display:flex;justify-content:center;align-items:baseline;gap:8px;color:var(--dim)}
+.ptimer b{color:var(--warn);font-size:22px;font-variant-numeric:tabular-nums}
+.pbill{margin:12px 0;text-align:left}
+.pbill div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.pbill dt{color:var(--dim)}.pbill dd{margin:0;font-weight:700}
+.pbill .sum{border-top:1px dashed var(--line);margin-top:4px;padding-top:10px;font-size:16px}
 #payBox .card{width:100%;max-width:340px;text-align:center}
 #payQr{width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:16px;padding:8px;margin:10px auto;display:block}
 #payTotal{font-size:20px}
@@ -343,8 +349,8 @@ button.ghost:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body style="visibility:hidden">
-<div id="payBox" hidden><div class="card"><h2 id="payTitle"></h2><img id="payQr" alt="Kode QRIS pembayaran"><p>Bayar tepat <b id="payTotal"></b></p><p class="hint" id="payInfo"></p>
-<button class="primary" id="payCheck" type="button">Saya sudah bayar</button><div class="payrow"><button class="mini" id="payCancel" type="button">Batalkan tagihan</button><button class="mini" id="payClose" type="button">Tutup</button></div></div></div>
+<div id="payBox" hidden><div class="card"><h2 id="payTitle"></h2><img id="payQr" alt="Kode QRIS pembayaran"><div class="ptimer" role="timer">Sisa waktu <b id="payLeft">--:--</b></div><dl class="pbill"><div><dt>Harga</dt><dd id="payPrice"></dd></div><div><dt>Pajak &amp; biaya</dt><dd id="payTax"></dd></div><div class="sum"><dt>Bayar tepat</dt><dd id="payTotal"></dd></div></dl><p class="hint" id="payInfo"></p>
+<button class="primary" id="payCheck" type="button">Saya sudah bayar</button><div class="payrow"><button class="mini" id="payCancel" type="button">Batalkan tagihan</button></div></div></div>
 <button id="csFab" type="button" aria-label="Chat dengan admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z"/></svg><i id="csDot" hidden></i></button>
 <div id="chatBox" hidden><div class="row" style="justify-content:space-between"><b>Chat dengan admin</b><button class="mini" id="chatClose" type="button">Tutup</button></div><div class="bubs" id="chatMsgs"></div><div class="tpl"><button type="button">Saya mau tambah kredit</button><button type="button">Saya mau reset password</button><button type="button">Aktivasi saya gagal</button><button type="button">Berapa harga kredit?</button></div><form class="send" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Tulis pesan..." autocomplete="off"><button class="mini">Kirim</button></form></div>
 <div class="wrap">
@@ -909,13 +915,28 @@ async function activate(path, data) {
 }
 function showPrices() { setTab('home'); const d = $('homeList').closest('details'); if (!d.open || d.classList.contains('closing')) d.querySelector('summary').click(); setTimeout(() => d.scrollIntoView({ behavior: gerak(), block: 'center' }), 300) }
 /* bayar QRIS */
-let payTimer = null
-function closePay() { clearTimeout(payTimer); payTimer = null; $('payBox').hidden = true }
+let payTimer = null, payClock = null
+function closePay() { clearTimeout(payTimer); clearInterval(payClock); payTimer = null; $('payBox').hidden = true; document.body.style.overflow = '' }
+const rp = n => 'Rp' + n.toLocaleString('id-ID')
+function countdown(expired) {
+  clearInterval(payClock)
+  const end = new Date(expired).getTime()
+  const tick = () => {
+    const s = Math.max(0, Math.floor((end - Date.now()) / 1000))
+    const two = n => String(n).padStart(2, '0')
+    $('payLeft').textContent = !end ? '--:--' : !s ? 'Habis' : (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60)
+  }
+  tick(); payClock = setInterval(tick, 1000)
+}
 function showPay(pay, sandbox) {
   $('payBox').hidden = false
   $('payTitle').textContent = pay.credit + ' kredit'
   $('payQr').src = pay.qris
-  $('payTotal').textContent = 'Rp' + pay.total.toLocaleString('id-ID')
+  $('payPrice').textContent = rp(pay.amount)
+  $('payTax').textContent = rp(pay.total - pay.amount)
+  $('payTotal').textContent = rp(pay.total)
+  document.body.style.overflow = 'hidden'
+  countdown(pay.expired)
   $('payInfo').textContent = (sandbox ? 'MODE UJI: token tidak akan ditambah. ' : '') + 'Bayar sebelum ' + new Date(pay.expired).toLocaleTimeString('id-ID') + '. Status dicek otomatis.'
 }
 function payCard(pay) {
@@ -923,7 +944,8 @@ function payCard(pay) {
   if (pay) $('payCardText').textContent = pay.credit + ' kredit, Rp' + pay.total.toLocaleString('id-ID') + '. Berlaku sampai ' + new Date(pay.expired).toLocaleTimeString('id-ID') + '.'
 }
 function payResult(j) {
-  if (j.state === 'pending') return payCard(j.pay)
+  // tagihan yang belum dibayar langsung membuka dialog dan tidak bisa ditutup
+  if (j.state === 'pending') { payCard(j.pay); showPay(j.pay); if (!payTimer) pollPay(); return }
   if (j.state) payCard(null)
   closePay()
   if (j.state === 'paid') { toast('Pembayaran masuk, ' + j.credit + ' kredit ditambahkan', 'ok'); loadMe() }
@@ -945,7 +967,6 @@ function pollPay() {
     if (!$('payBox').hidden && (!j.state || j.state === 'pending')) pollPay()
   }, 4000)
 }
-$('payClose').onclick = closePay
 $('payResume').onclick = once(async () => { const j = await bayar('check'); if (j.state === 'pending') { showPay(j.pay); pollPay() } })
 $('payCheck').onclick = once(async () => { const j = await bayar('check'); if (j.state === 'pending') toast('Belum ada pembayaran masuk') })
 $('payCancel').onclick = once(async () => { await bayar('cancel') })

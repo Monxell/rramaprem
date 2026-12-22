@@ -2,7 +2,7 @@
 (() => {
   const css = document.createElement('style')
   css.textContent = `
-#toasts{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));margin:auto;max-width:416px;display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none}
+#toasts{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));margin:auto;max-width:416px;display:flex;flex-direction:column;gap:8px;z-index:1200;pointer-events:none}
 .toast{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.35);font:600 13px/1.4 var(--ui);animation:tIn .3s cubic-bezier(.2,.8,.2,1) both;transition:opacity .25s,transform .25s}
 .toast.out{opacity:0;transform:translateY(-8px)}
 .toast i{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--warn);color:#0a0a0e}
