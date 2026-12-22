@@ -205,7 +205,7 @@ end $$;
 revoke execute on function public.settle_payment(text) from public, anon, authenticated;
 grant execute on function public.settle_payment(text) to service_role;
 
--- ===== LEADERBOARD AKTIVASI (10 teratas, tanpa admin dan akun dibanned) =====
+-- ===== LEADERBOARD AKTIVASI (100 teratas, tanpa admin dan akun dibanned) =====
 drop function if exists public.leaderboard();
 create or replace function public.leaderboard(since timestamptz default null)
 returns table (name text, avatar text, total bigint) language sql stable as $$
@@ -216,7 +216,10 @@ returns table (name text, avatar text, total bigint) language sql stable as $$
     and (since is null or a.created_at >= since)
   group by u.id, u.name, u.avatar
   order by total desc, max(a.created_at)
-  limit 10;
+  limit 100;
 $$;
 revoke execute on function public.leaderboard(timestamptz) from public, anon, authenticated;
 grant execute on function public.leaderboard(timestamptz) to service_role;
+
+-- muat ulang daftar fungsi di API Supabase
+notify pgrst, 'reload schema';

@@ -2,29 +2,29 @@ const { sb, getStatus, count, currentUser, requireUser, hashPassword, verifyPass
 // kalau fungsi leaderboard belum dibuat di Supabase, kartunya disembunyikan saja
 // periode mengikuti WIB: minggu mulai Senin, bulan mulai tanggal 1
 const top = body => sb('/rest/v1/rpc/leaderboard', { method: 'POST', body }).catch(e => { console.error(e.message); return null })
-const leaderboard = async () => {
+const since = period => {
+  if (period === 'all') return {}
   const now = new Date(Date.now() + 7 * 3600e3)
-  const y = now.getUTCFullYear(), m = now.getUTCMonth(), d = now.getUTCDate()
-  const since = (mo, day) => ({ since: new Date(Date.UTC(y, mo, day) - 7 * 3600e3).toISOString() })
-  const [week, month, all] = await Promise.all([top(since(m, d - (now.getUTCDay() + 6) % 7)), top(since(m, 1)), top({})])
-  return { week, month, all: all || [] }
+  const day = period === 'month' ? 1 : now.getUTCDate() - (now.getUTCDay() + 6) % 7
+  return { since: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), day) - 7 * 3600e3).toISOString() }
 }
 const upsert = (table, body) => sb('/rest/v1/' + table, { method: 'POST', prefer: 'resolution=merge-duplicates', body })
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   try {
+    // leaderboard bersifat publik, sama seperti ulasan
+    if (req.method === 'GET' && ['week', 'month', 'all'].includes(req.query.board)) return json(res, 200, { ok: true, board: await top(since(req.query.board)) })
     // tamu (belum login) hanya boleh melihat data publik
     if (req.method === 'GET' && !(await currentUser(req))) {
       const safe = p => p.catch(e => { console.error(e.message); return [] })
-      const [all, [price], reviews, status, board] = await Promise.all([
+      const [all, [price], reviews, status] = await Promise.all([
         count('/rest/v1/activations?select=id').catch(() => 0),
         safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
         safe(sb('/rest/v1/reviews?select=stars,body,users(name,avatar)&order=created_at.desc&limit=10')),
-        getStatus(),
-        leaderboard()
+        getStatus()
       ])
-      return json(res, 200, { ok: true, user: null, stats: { total: 0, today: 0, all }, prices: price?.value || [], reviews, status, board })
+      return json(res, 200, { ok: true, user: null, stats: { total: 0, today: 0, all }, prices: price?.value || [], reviews, status })
     }
     const u = await requireUser(req, res)
     if (!u) return
@@ -68,16 +68,15 @@ module.exports = async (req, res) => {
     const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
     const mine = `/rest/v1/activations?user_id=eq.${u.id}&select=id`
     const num = p => count(p).catch(e => { console.error(e.message); return 0 })
-    const [total, today, all, [profile], [price], reviews, status, board] = await Promise.all([
+    const [total, today, all, [profile], [price], reviews, status] = await Promise.all([
       num(mine),
       num(mine + '&created_at=gte.' + encodeURIComponent(day + 'T00:00:00+07:00')),
       num('/rest/v1/activations?select=id'), // gabungan semua akun
       safe(sb(me + '&select=name,avatar')),
       safe(sb('/rest/v1/settings?key=eq.prices&select=value')),
       safe(sb('/rest/v1/reviews?select=stars,body,users(name,avatar)&order=created_at.desc&limit=10')),
-      getStatus(),
-      leaderboard()
+      getStatus()
     ])
-    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today, all } }, prices: price?.value || [], reviews, status, board })
+    json(res, 200, { ok: true, user: { ...u, ...profile, stats: { total, today, all } }, prices: price?.value || [], reviews, status })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }
 }
