@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>rramaprem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0e;--card:#121218;--card2:#1a1a22;--line:#25252f;--ink:#f5f5f9;--dim:#8a8a9c;--white:#f5f5f9;--on:#0a0a0e;--ok:#4ade80;--okbg:#10291f;--warn:#facc15;--err:#ff7b88;--errbg:#3a1c24;--ui:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+:root[data-theme=light]{--bg:#f3f3f7;--card:#fff;--card2:#f0f0f5;--line:#dfdfe8;--ink:#14141a;--dim:#67677a;--white:#14141a;--on:#fff;--ok:#15803d;--okbg:#e7f7ee;--err:#b4232f;--errbg:#fde8ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 14px/1.5 var(--ui);background:var(--bg);background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px}
+.wrap{max-width:440px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) 14px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}
+.head{padding:12px 14px;margin-bottom:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#1e2a44,#0b1020);display:grid;place-items:center;flex:none;color:#8fb4ff;font-weight:800;font-size:13px}
+.head b{display:block;font-size:15px}
+.head small{color:var(--dim)}
+.ibtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);display:grid;place-items:center;font-size:16px;cursor:pointer}
+.view{display:none}
+.view.on{display:block}
+h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--dim);margin:0 0 16px}
+.pro{background:var(--white);color:var(--on);border-radius:10px;padding:0 8px;margin-left:4px}
+.acts{margin-left:auto;display:flex;gap:6px}
+.head small{display:block}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mode{display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:11px 12px;font:inherit;cursor:pointer}
+.mode b{font-size:14px}
+.mode.on{background:var(--white);color:var(--on);border-color:var(--white)}
+.back{margin-bottom:12px}
+.steps{display:flex;align-items:center;gap:6px;padding-bottom:14px;border-bottom:1px dashed var(--line);margin-bottom:16px}
+.st{display:flex;align-items:center;gap:8px;color:var(--dim);font-weight:600;font-size:13px}
+.st span{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px}
+.st.on{color:var(--ink)}
+.st.on span{background:var(--white);color:var(--on);border-color:var(--white)}
+.st.done span{background:var(--ok);color:#0a0a0e;border-color:var(--ok)}
+.sep{flex:1;border-top:1px dashed var(--line);min-width:8px}
+label{display:block;font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 8px}
+input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:15px 16px;color:var(--ink);font:500 14px var(--mono);outline:none;margin-bottom:12px}
+input:focus{border-color:#4a4a62}
+button.primary{width:100%;border:0;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
+button.primary:disabled{opacity:.55;cursor:wait}
+button.ghost{width:100%;border:1px solid var(--line);border-radius:18px;padding:14px;background:none;color:var(--ink);font:600 14px var(--ui);cursor:pointer;margin-top:10px}
+button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--card2);color:var(--ink);font:600 12px var(--ui);cursor:pointer}
+.msg{display:none;margin-top:12px;border-radius:14px;padding:12px 14px;font-size:13px}
+.msg.err{display:block;background:var(--errbg);color:var(--err)}
+.msg.ok{display:block;background:var(--okbg);color:var(--ok)}
+.hint{color:var(--dim);font-size:13px;margin:0 0 12px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.badge .ic{width:13px;height:13px}
+.badge.y{background:#2a2510;color:var(--warn);border:1px solid #4a3f14}
+.badge.g{background:var(--okbg);color:var(--ok);border:1px solid #1d4a33}
+.badge.n{background:var(--card2);color:var(--dim);border:1px solid var(--line)}
+.sq{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:18px}
+.qty{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;width:max-content;margin:12px 0}
+.qty button{width:48px;height:44px;border:0;background:var(--card2);color:var(--ink);font:700 18px var(--ui);cursor:pointer}
+.qty output{width:56px;text-align:center;font:700 16px var(--ui)}
+.ogroup{display:flex;gap:8px;align-items:center}
+.ogroup input{margin:0}
+.ok-card{background:var(--okbg);border:1px solid #1d4a33;border-radius:24px;padding:18px;margin-top:14px}
+.acc{border:1px solid var(--line);border-radius:24px;padding:16px;margin-top:12px;background:var(--card)}
+.field{display:flex;gap:8px;align-items:stretch}
+.field .mini{border-radius:14px;padding:0 18px;font:600 13px var(--ui);display:flex;align-items:center;justify-content:center;flex:none}
+.field div{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:500 13px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kvs{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px dashed var(--line);margin-top:12px;font:500 12px var(--mono);color:var(--dim)}
+.kvs b{color:var(--ink);font-weight:500}
+.kvs .g{color:var(--ok)}
+.guidebox{border:1px dashed var(--line);border-radius:20px;padding:16px;margin-top:12px}
+.guidebox ol{margin:10px 0 0;padding-left:20px;color:var(--dim);font-size:13px}
+.guidebox li{margin-bottom:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.stat small{color:var(--dim);font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.stat b{display:block;font-size:26px;font-weight:800;margin-top:4px}
+.item{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--card2)}
+.item b{display:block;word-break:break-all}
+.item small{color:var(--dim);font:500 12px var(--mono);word-break:break-all}
+.empty{color:var(--dim);text-align:center;padding:24px 0;font-size:13px}
+.gstep{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gstep:last-child{border-bottom:0}
+.gstep i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.gstep b{display:block}
+.gstep p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.wa{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border-radius:18px;padding:16px;background:var(--white);color:var(--on);font:700 15px var(--ui);text-decoration:none;margin-top:12px}
+@media(max-width:380px){.ibtn{width:36px;height:36px}.logo{display:none}}
+/* animasi */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.25)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{transition:background-color .35s,color .35s}
+.card,.stat,.item,.acc,.guidebox,.ok-card,input,.mode,.ibtn,.st span,button{transition:background-color .3s,border-color .3s,color .3s,transform .2s,box-shadow .2s,opacity .2s}
+.card{animation:fadeUp .4s ease both}
+.view.on{animation:fadeUp .35s ease both}
+.stat{animation:fadeUp .4s ease both}
+.stats .stat:nth-child(2){animation-delay:.08s}
+.stat:hover{transform:translateY(-2px)}
+.gstep{animation:fadeUp .4s ease both}
+.gstep:nth-child(1){animation-delay:.03s}
+.gstep:nth-child(2){animation-delay:.07s}
+.gstep:nth-child(3){animation-delay:.11s}
+.gstep:nth-child(4){animation-delay:.15s}
+.gstep:nth-child(5){animation-delay:.19s}
+.gstep:nth-child(6){animation-delay:.23s}
+.guidebox{animation:fadeUp .4s ease .1s both}
+.item{animation:fadeUp .35s ease both}
+.ok-card{animation:popIn .45s cubic-bezier(.2,.8,.2,1) both}
+.sq{animation:popIn .5s ease both}
+.logo{animation:floaty 4s ease-in-out infinite}
+.st.on span{animation:pulse 1.8s ease-in-out infinite}
+.msg.ok{animation:fadeUp .3s ease both}
+.msg.err{animation:fadeUp .3s ease both,shake .4s .3s ease both}
+.mode:active,button:active{transform:scale(.97)}
+.ibtn:hover{transform:scale(1.06)}
+button.primary:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,255,255,.12)}
+button.primary:disabled::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.qty output{transition:transform .2s}
+input:focus{box-shadow:0 0 0 3px rgba(138,138,156,.15)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body style="visibility:hidden">
+<div class="wrap">
+
+  <header class="card head row">
+    <div class="logo">RR</div>
+    <div>
+      <b>rramaprem</b>
+      <small>Aktivasi Alight Motion</small>
+    </div>
+    <div class="acts"><button class="mini" id="adminBtn" hidden>Admin</button><button class="mini" id="logoutBtn">Keluar</button><button class="ibtn" id="guideBtn" aria-label="Panduan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zv14"/></svg></button><button class="ibtn" id="histBtn" aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><button class="ibtn" id="themeBtn" aria-label="Ganti tema"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></button></div>
+  </header>
+
+  <!-- MANUAL -->
+  <section class="view on" id="v-manual">
+    <div class="card">
+      <h1>Aktivasi Alight Motion <span class="pro">Pro</span></h1>
+      <p class="sub" style="margin:0">Gunakan email sendiri atau buat akun baru.</p>
+    </div>
+
+    <div class="card" id="memberBox">
+      <div class="row" style="justify-content:space-between">
+        <span>Token kamu</span><b id="tokCount" style="font-size:20px">0</b>
+      </div>
+    </div>
+    <div class="card" id="noTokenCard" hidden>
+      <h2>Token kamu belum ada</h2>
+      <p class="hint">Isi token dulu lewat admin. Chat seperti customer service di WhatsApp 087797745709.</p>
+      <a class="wa" href="https://wa.me/6287797745709" target="_blank" rel="noopener">Chat WA 087797745709</a>
+    </div>
+    <div class="card" id="broadcastBox" hidden>
+      <b>Pengumuman</b>
+      <div id="bcMsgs" style="margin-top:10px"></div>
+    </div>
+
+    <div class="modes">
+      <button class="mode on" id="modeManual"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><b>Manual</b></button>
+      <button class="mode" id="modeAuto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><b>Otomatis</b></button>
+    </div>
+
+    <div class="card" id="manualCard">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <span class="badge y"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg> Mode manual</span>
+        <span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg></span>
+      </div>
+      <div class="steps" id="steps">
+        <div class="st on" data-s="1"><span>1</span>Email</div>
+        <div class="sep"></div>
+        <div class="st" data-s="2"><span>2</span>Magic Link</div>
+        <div class="sep"></div>
+        <div class="st" data-s="3"><span>3</span>Pro Aktif</div>
+      </div>
+
+      <div id="p1">
+        <h2>Verifikasi email</h2>
+        <p class="hint">Kami akan mengirim tautan verifikasi ke email Anda.</p>
+        <label for="em">Email Alight Motion</label>
+        <input id="em" type="email" placeholder="nama@email.com" autocomplete="off">
+        <button class="primary" id="b1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13l5-5"/></svg> Kirim Magic Link</button>
+        <div class="msg" id="m1"></div>
+      </div>
+
+      <div id="p2" hidden>
+        <h2>Tempel tautan</h2>
+        <p class="hint">Link terkirim ke <b id="w-em">-</b>. Salin link dari email, lalu tempel di sini.</p>
+        <label for="lk">Link verifikasi</label>
+        <input id="lk" type="text" placeholder="https://... atau oobCode">
+        <button class="primary" id="b3">Verifikasi</button>
+        <button class="ghost" id="b2">Kembali</button>
+        <div class="msg" id="m2"></div>
+      </div>
+
+      <div id="p3" hidden></div>
+    </div>
+
+    <div class="card" id="autoCard" hidden>
+      <div class="row" style="justify-content:space-between">
+        <span class="badge y"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Mode otomatis</span>
+        <span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+      </div>
+      <h1 style="margin-top:14px">Generator Akun Pro</h1>
+      <p class="sub">Masa aktif Pro dapat dilihat pada akun setelah proses selesai.</p>
+
+      <div class="acc" style="margin-top:0">
+        <h2 style="font-size:16px">Jumlah akun (1-5)</h2>
+        <p class="hint">Akun dibuat satu per satu, tunggu sampai selesai.</p>
+        <div class="qty"><button id="qMinus" aria-label="Kurangi">&minus;</button><output id="qOut">1</output><button id="qPlus" aria-label="Tambah">+</button></div>
+
+        <button class="primary" id="bgAuto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate 1 Akun Pro</button>
+        <div class="msg" id="mgAuto"></div>
+      </div>
+
+      <div id="pAuto" hidden></div>
+    </div>
+  
+    <div class="stats">
+      <div class="stat"><div><small>Total aktivasi</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
+      <div class="stat"><div><small>Hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
+    </div>
+  </section>
+
+  <!-- HASIL -->
+  <section class="view" id="v-result">
+    <div class="card">
+      <button class="mini back">Kembali</button>
+      <h1 style="margin-top:12px">Hasil aktivasi</h1>
+      <p class="sub">Akun yang berhasil dibuat tampil di sini.</p>
+      <div id="resultBox"></div>
+    </div>
+  </section>
+
+  <!-- PANDUAN -->
+  <section class="view" id="v-guide">
+    <div class="card">
+      <button class="mini back">Kembali</button>
+      <h1>Panduan</h1>
+      <p class="sub">Cara pakai sistem aktivasi.</p>
+      <div class="gstep"><i>1</i><div><b>Verifikasi Manual</b><p>Masukkan email Alight Motion, lalu tekan Kirim Magic Link.</p></div></div>
+      <div class="gstep"><i>2</i><div><b>Buka email</b><p>Buka email dari Alight Motion dan salin tautan verifikasinya. Cek juga folder spam.</p></div></div>
+      <div class="gstep"><i>3</i><div><b>Tempel tautan</b><p>Tempel tautan di kolom Link verifikasi, lalu tekan Verifikasi.</p></div></div>
+      <div class="gstep"><i>4</i><div><b>Pro aktif</b><p>Jika berhasil, detail akun tampil dan otomatis tersimpan di Riwayat.</p></div></div>
+      <div class="gstep"><i>5</i><div><b>Auto Generator</b><p>Tekan Generate untuk membuat akun baru. Tunggu sampai selesai, jangan tutup halaman.</p></div></div>
+      <div class="gstep"><i>6</i><div><b>Riwayat</b><p>Riwayat disimpan di browser ini (localStorage). Kalau data browser dihapus, riwayat ikut hilang.</p></div></div>
+      <h2 style="margin:20px 0 4px">Cara login</h2>
+      <p class="hint">Pilih sesuai jenis akun yang kamu aktifkan.</p>
+      <div class="guidebox" style="margin-top:0"><b>Akun manual (email sendiri)</b><ol>
+        <li>Buka aplikasi Alight Motion di HP, lalu masuk ke menu Akun Saya.</li>
+        <li>Pilih Masuk dengan Email, lalu masukkan email pribadi yang tadi dipakai aktivasi.</li>
+        <li>Cek Gmail atau folder spam, lalu tekan link login dari Alight Motion.</li>
+        <li>Atau langsung masuk dengan akun Google.</li>
+      </ol></div>
+      <div class="guidebox"><b>Akun otomatis (hasil generate)</b><ol>
+        <li>Buka aplikasi Alight Motion di HP, lalu masuk ke menu Akun Saya.</li>
+        <li>Pilih Masuk dengan Email, lalu ketik email hasil generate.</li>
+        <li>Lalu tekan tombol Login, jangan daftar.</li>
+        <li>Cek status dan masa aktif Pro di aplikasi Alight Motion.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section class="view" id="v-history">
+    <div class="card">
+      <button class="mini back">Kembali</button>
+      <h1>Riwayat</h1>
+      <p class="sub">Aktivasi yang pernah berhasil di browser ini.</p>
+      <div id="hist"></div>
+      <button class="ghost" id="clearHist">Hapus riwayat</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id)
+const API = ''
+const HIST_KEY = 'am-history'
+
+/* order ID: rrama-ord- + 5 angka acak */
+const randOrderId = () => 'rrama-ord-' + String(Math.floor(10000 + Math.random() * 90000))
+
+/* storage */
+const readHist = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]') } catch { return [] } }
+const writeHist = list => { try { localStorage.setItem(HIST_KEY, JSON.stringify(list)) } catch {} }
+const todayStr = () => new Date().toLocaleDateString('id-ID')
+
+function saveSuccess({ email, orderId, planName, validUntil, method }) {
+  const list = readHist()
+  list.unshift({ email, orderId: orderId || '-', plan: planName || 'Alight Motion Pro', validUntil: validUntil || '-', method, at: new Date().toISOString() })
+  writeHist(list)
+  renderStats(); renderHistory()
+}
+
+/* tampilan */
+let view = 'home'
+function showView(name) {
+  view = name
+  const id = { home: 'v-manual', guide: 'v-guide', history: 'v-history', result: 'v-result' }[name]
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id))
+  if (name === 'history') renderHistory()
+}
+$('guideBtn').onclick = () => showView(view === 'guide' ? 'home' : 'guide')
+$('histBtn').onclick = () => showView(view === 'history' ? 'home' : 'history')
+document.querySelectorAll('.back').forEach(b => b.onclick = () => showView('home'))
+
+/* tema */
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem('am-theme', t) } catch {} }
+try { setTheme(localStorage.getItem('am-theme') || 'dark') } catch { setTheme('dark') }
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')
+
+/* mode & steps */
+let mode = 'manual'
+let step = 1
+function setMode(m) {
+  mode = m
+  $('modeManual').classList.toggle('on', m === 'manual')
+  $('modeAuto').classList.toggle('on', m === 'auto')
+  $('manualCard').hidden = m !== 'manual'
+  $('autoCard').hidden = m !== 'auto'
+  showStep(step)
+}
+$('modeManual').onclick = () => setMode('manual')
+$('modeAuto').onclick = () => setMode('auto')
+function showStep(n) {
+  step = n
+  document.querySelectorAll('.st').forEach(el => {
+    const s = Number(el.dataset.s)
+    el.classList.toggle('on', s === n)
+    el.classList.toggle('done', s < n)
+  })
+  $('p1').hidden = mode !== 'manual' || n !== 1
+  $('p2').hidden = mode !== 'manual' || n !== 2
+  $('p3').hidden = mode !== 'manual' || n !== 3
+}
+
+/* helpers */
+const busy = (b, on, t) => { b.disabled = on; if (t) b.innerHTML = t }
+const say = (id, txt, ok) => { const m = $(id); m.textContent = txt; m.className = 'msg ' + (ok ? 'ok' : 'err') }
+async function post(path, body) {
+  const r = await fetch(API + '/api/proxy?path=' + path, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+  })
+  return r.json()
+}
+
+/* manual: kirim link */
+$('b1').onclick = async () => {
+  const em = $('em').value.trim()
+  if (!em.includes('@')) return say('m1', 'Email tidak valid', 0)
+  const b = $('b1'); busy(b, true, 'Mengirim...')
+  try {
+    const j = await post('send-link', { email: em })
+    if (j.ok || j.success) { $('w-em').textContent = em; say('m1', 'Link terkirim, cek email', 1); showStep(2) }
+    else say('m1', j.message || j.error || 'Gagal mengirim link', 0)
+  } catch (e) { say('m1', 'server gak nyambung: ' + e.message, 0) }
+  busy(b, false, '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10l7 3 3 7zM10 13l5-5"/></svg> Kirim Magic Link')
+}
+$('b2').onclick = () => showStep(1)
+
+/* manual: verifikasi */
+$('b3').onclick = async () => {
+  const raw = $('lk').value.trim()
+  if (!raw) return say('m2', 'Link kosong', 0)
+  const c = await consume()
+  if (!c.ok) return say('m2', c.message, 0)
+  const b = $('b3'); busy(b, true, 'Memverifikasi...')
+  try {
+    const j = await post('verify-link', { email: $('w-em').textContent, magicLink: raw, customOrderId: randOrderId() })
+    if (j.ok && j.premiumActive) {
+      const u = j.userData || {}, vip = j.vip || {}
+      $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, remainingLimit: vip.remainingLimit }, 'manual'))
+      saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual', remainingLimit: vip.remainingLimit })
+      showStep(1); showView('result'); loadMe()
+    } else { await refund(); say('m2', j.message || j.error || 'Verifikasi gagal', 0) }
+  } catch (e) { await refund(); say('m2', 'server gak nyambung: ' + e.message, 0) }
+  busy(b, false, 'Verifikasi')
+}
+
+/* auto generate */
+/* jumlah akun (1-5) */
+let qty = 1
+const autoLabel = () => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Generate ' + qty + ' Akun Pro'
+function setQty(n) {
+  qty = Math.min(5, Math.max(1, n))
+  $('qOut').textContent = qty
+  $('qMinus').disabled = qty <= 1
+  $('qPlus').disabled = qty >= 5
+  $('bgAuto').innerHTML = autoLabel()
+}
+$('qMinus').onclick = () => setQty(qty - 1)
+$('qPlus').onclick = () => setQty(qty + 1)
+setQty(1)
+
+function resultNote(txt, ok) { const m = document.createElement('div'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = txt; return m }
+async function generate(btn) {
+  const total = qty
+  const box = $('resultBox')
+  box.replaceChildren()
+  let okCount = 0
+  for (let i = 1; i <= total; i++) {
+    const customOrderId = randOrderId()
+    const c = await consume()
+    if (!c.ok) { box.append(resultNote(c.message, 0)); break }
+    busy(btn, true, 'Membuat akun ' + i + ' dari ' + total + ' (5-25 detik)...')
+    try {
+      const j = await post('am/generate', { customOrderId })
+      if (j.ok && j.success) {
+        okCount++
+        box.append(resultBlock({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, remainingLimit: j.vip && j.vip.remainingLimit }, 'auto'))
+        saveSuccess({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, method: 'auto', remainingLimit: j.vip && j.vip.remainingLimit })
+        if (okCount === 1) showView('result')
+      } else { await refund(); box.append(resultNote('Akun ' + i + ': ' + (j.message || j.error || 'gagal dibuat'), 0)) }
+    } catch (e) { await refund(); box.append(resultNote('server gak nyambung: ' + e.message, 0)) }
+  }
+  loadMe()
+  if (okCount) box.append(resultNote(okCount + ' dari ' + total + ' akun berhasil dibuat', 1))
+  else showView('result')
+  busy(btn, false, autoLabel())
+}
+$('bgAuto').onclick = () => generate($('bgAuto'))
+
+/* result card */
+function copyBtn(text) {
+  const b = document.createElement('button'); b.className = 'mini'; b.textContent = 'Salin'
+  b.onclick = async () => {
+    let ok = false
+    try { await navigator.clipboard.writeText(text); ok = true } catch {}
+    if (!ok) {
+      const t = document.createElement('textarea'); t.value = text
+      t.style.position = 'fixed'; t.style.opacity = '0'
+      document.body.append(t); t.select()
+      try { ok = document.execCommand('copy') } catch {}
+      t.remove()
+    }
+    b.textContent = ok ? 'Disalin' : 'Gagal salin'
+  }
+  return b
+}
+function resultBlock({ email, orderId, planName, validUntil, remainingLimit }, method) {
+  const wrap = document.createElement('div')
+  wrap.className = 'ok-card'
+  const head = document.createElement('div'); head.className = 'row'
+  const ic = document.createElement('span'); ic.className = 'sq'; ic.style.background = 'var(--ok)'; ic.style.color = '#0a0a0e'; ic.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'
+  const t = document.createElement('div')
+  const badge = document.createElement('span'); badge.className = 'badge g'; badge.textContent = 'Pro sukses'
+  const title = document.createElement('div'); title.style.cssText = 'font-weight:800;margin-top:6px;font-size:16px'; title.textContent = 'Akun siap digunakan'
+  t.append(badge, title); head.append(ic, t); wrap.append(head)
+
+  const acc = document.createElement('div'); acc.className = 'acc'
+  const f = document.createElement('div'); f.className = 'field'
+  const lbl = document.createElement('label'); lbl.textContent = 'Email Alight Motion'; lbl.style.width = '100%'
+  const box = document.createElement('div'); box.textContent = email || '-'
+  f.append(box, copyBtn(email || ''))
+  acc.append(lbl, f)
+
+  const kv = document.createElement('div'); kv.className = 'kvs'
+  kv.innerHTML = ''
+  const left = document.createElement('div'); left.innerHTML = 'ORDER ID <b></b>'; left.querySelector('b').textContent = orderId || '-'
+  const right = document.createElement('div'); right.className = 'g'; right.textContent = 'Berlaku s/d ' + (validUntil || '-')
+  kv.append(left, right)
+  acc.append(kv)
+
+  wrap.append(acc)
+
+  const g = document.createElement('div'); g.className = 'guidebox'
+  const gh = document.createElement('b')
+  const ol = document.createElement('ol')
+  const steps = method === 'manual'
+    ? ['Buka aplikasi Alight Motion di HP, lalu masuk ke menu Akun Saya.', 'Pilih Masuk dengan Email, lalu masukkan email pribadi yang tadi dipakai aktivasi.', 'Cek Gmail atau folder spam, lalu tekan link login dari Alight Motion.', 'Atau langsung masuk dengan akun Google.']
+    : ['Buka aplikasi Alight Motion di HP, lalu masuk ke menu Akun Saya.', 'Pilih Masuk dengan Email, lalu ketik email hasil generate.', 'Lalu tekan tombol Login, jangan daftar.', 'Cek status dan masa aktif Pro di aplikasi Alight Motion.']
+  gh.textContent = method === 'manual' ? 'Cara login dengan email ini' : 'Cara login akun yang baru dibuat'
+  steps.forEach(x => { const li = document.createElement('li'); li.textContent = x; ol.append(li) })
+  g.append(gh, ol)
+  wrap.append(g)
+  return wrap
+}
+
+/* stats, vip, history */
+function renderStats() {
+  const list = readHist()
+  const today = todayStr()
+  $('st-total').textContent = list.length.toLocaleString('id-ID')
+  $('st-today').textContent = list.filter(x => new Date(x.at).toLocaleDateString('id-ID') === today).length.toLocaleString('id-ID')
+}
+function renderHistory() {
+  const box = $('hist'); box.innerHTML = ''
+  const list = readHist()
+  if (!list.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Belum ada riwayat aktivasi.'; box.append(e); return }
+  list.forEach(x => {
+    const item = document.createElement('div'); item.className = 'item'
+    const t = document.createElement('b'); t.textContent = x.email || '-'
+    const o = document.createElement('small'); o.textContent = 'order ' + (x.orderId || '-') + ' · ' + (x.method === 'auto' ? 'auto' : 'manual')
+    const d = document.createElement('small'); d.style.display = 'block'; d.textContent = 'berlaku s/d ' + (x.validUntil || '-') + ' · ' + new Date(x.at).toLocaleString('id-ID')
+    item.append(t, o, d); box.append(item)
+  })
+}
+$('clearHist').onclick = () => {
+  if (!confirm('Hapus semua riwayat di browser ini?')) return
+  try { localStorage.removeItem(HIST_KEY) } catch {}
+  renderStats(); renderHistory()
+}
+/* member: token, pengumuman, keluar */
+let ME = null
+const refund = () => fetch('/api/refund', { method: 'POST' }).catch(() => {})
+async function consume() {
+  try {
+    const r = await fetch('/api/consume', { method: 'POST' })
+    const j = await r.json().catch(() => ({}))
+    return { ok: r.ok && !!j.ok, message: j.message || 'Gagal memakai token' }
+  } catch (e) { return { ok: false, message: 'server gak nyambung: ' + e.message } }
+}
+function renderMe() {
+  const isAdmin = ME.role === 'admin'
+  $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
+  $('noTokenCard').hidden = isAdmin || ME.tokens > 0
+  $('adminBtn').hidden = !isAdmin
+}
+async function loadMe() {
+  const r = await fetch('/api/me')
+  if (r.status === 401) return location.replace('/login.html')
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) {
+    alert(j.message || 'Akun tidak aktif')
+    await fetch('/api/logout', { method: 'POST' }).catch(() => {})
+    return location.replace('/login.html')
+  }
+  ME = j.user
+  renderMe()
+  document.body.style.visibility = 'visible'
+}
+async function loadBroadcasts() {
+  const r = await fetch('/api/broadcast')
+  if (!r.ok) return
+  const j = await r.json()
+  const box = $('bcMsgs'); box.innerHTML = ''
+  $('broadcastBox').hidden = !j.items.length
+  j.items.forEach(x => {
+    const d = document.createElement('div'); d.className = 'item'
+    const s = document.createElement('small'); s.textContent = new Date(x.created_at).toLocaleString('id-ID')
+    const t = document.createElement('div'); t.textContent = x.message
+    d.append(s, t); box.append(d)
+  })
+}
+$('adminBtn').onclick = () => { location.href = '/admin' }
+$('logoutBtn').onclick = async () => {
+  await fetch('/api/logout', { method: 'POST' }).catch(() => {})
+  location.replace('/login.html')
+}
+setMode('manual'); showStep(1); renderStats(); renderHistory()
+loadMe(); loadBroadcasts()
+</script>
+</body>
+</html>
