@@ -274,6 +274,28 @@ input,textarea,select{font-size:16px!important}
 #payQr{width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:16px;padding:8px;margin:10px auto;display:block}
 #payTotal{font-size:20px}
 .payrow{display:flex;justify-content:space-between;margin-top:10px}
+.packs{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+.packs .pack{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.packs .pack.best{border-color:var(--ok)}
+.packs .pack em{position:absolute;top:-9px;left:14px;font:800 10px var(--ui);font-style:normal;text-transform:uppercase;letter-spacing:.5px;background:var(--ok);color:#0a0a0e;border-radius:99px;padding:3px 9px}
+.packs .pinfo{min-width:0;text-align:left}
+.packs .pinfo b{display:block;font-size:17px}
+.packs .pinfo small{display:block;margin-top:3px;font-size:11px;color:var(--dim)}
+.packs .pbuy{display:flex;align-items:center;gap:12px;flex:none}
+.packs .pbuy strong{font-size:15px}
+.packs .pbuy button{border:0;border-radius:12px;padding:10px 16px;background:var(--white);color:var(--on);font:800 13px var(--ui)}
+.hprice{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.hprice summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;font-weight:700;font-size:14px}
+.hprice summary::-webkit-details-marker{display:none}
+.hprice summary::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.hprice[open]:not(.closing) summary::after{transform:rotate(225deg)}
+.hprice .packs{padding-top:16px}
+#memberBox .row[hidden]~.hprice{margin:0;border:0;padding:0}
+#tutDrop{margin:0;border:0;padding:0}
+#tutDrop>#tut{margin-top:14px}
+#csFab{width:48px;height:48px}
+#csFab svg{width:22px;height:22px}
+#csDot{top:2px;right:2px}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -303,8 +325,10 @@ input,textarea,select{font-size:16px!important}
       <div class="row" style="justify-content:space-between">
         <span>Token kamu</span><b id="tokCount" style="font-size:20px">0</b>
       </div>
+      <button class="primary" id="goAct" type="button" style="margin-top:12px">Aktivasi sekarang</button>
+      <details class="hprice"><summary>Daftar harga kredit</summary><div id="homeList" class="packs"></div></details>
     </div>
-    <div class="card" id="guestCard" data-t="home" hidden><p class="hint" style="margin-top:0">Lihat-lihat dulu. Masuk atau daftar saat mau aktivasi.</p><button class="primary" id="guestBtn" type="button">Masuk / Daftar</button></div>
+    <div class="card" id="guestCard" data-t="home" hidden><h1>Aktivasi Alight Motion <span class="pro">Pro</span></h1><p class="hint">Lihat-lihat dulu. Masuk atau daftar saat mau aktivasi.</p><button class="primary" id="guestBtn" type="button">Masuk / Daftar</button></div>
     <div class="card" id="downCard" style="border-color:var(--warn)" hidden><h2>Aktivasi sedang gangguan</h2><p class="hint" id="downText"></p></div>
     <div class="card" id="lowCard" data-t="home" hidden><b id="lowText"></b><p class="hint">Isi lagi sebelum habis supaya aktivasi tidak terhenti.</p><button class="primary" id="lowBtn" type="button">Lihat harga kredit</button></div>
     <div class="card" id="noTokenCard" hidden>
@@ -383,17 +407,17 @@ input,textarea,select{font-size:16px!important}
       <div class="stat"><div><small>Aktivasi hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
       <div class="stat all"><div><small>Total aktivasi semua member</small><b id="st-all">0</b></div><span class="sq" style="background:var(--white);color:var(--on)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2M16 3.1a4 4 0 010 7.8M21 21v-2a4 4 0 00-3-3.9"/></svg></span></div>
     </div>
-      <div class="card"><h2>Video tutorial</h2>
+    <div class="card"><h2>Ulasan member</h2><div id="revList"></div></div>
+    <div class="card"><details class="hprice" id="tutDrop"><summary>Video tutorial</summary>
       <div id="tut"><div class="tbar" id="tBar"></div><div id="tScene"><div class="tmock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></div><b>Cara pakai rramaprem</b><p>Tekan Putar, lalu nyalakan suara.</p></div></div>
       <div class="tctl"><button class="ibtn" id="tPrev" type="button" aria-label="Sebelumnya" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="primary" id="tPlay" type="button">Putar tutorial</button><button class="ibtn" id="tNext" type="button" aria-label="Berikutnya"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
-      <div class="tcount" id="tCount">12 langkah</div></div>
+      <div class="tcount" id="tCount">12 langkah</div></details></div>
     <div class="card"><h2>Pertanyaan umum</h2>
       <details class="faq"><summary>Bagaimana login di Alight Motion?</summary><p class="hint">Buka Akun Saya, pilih Masuk dengan Email, lalu ikuti panduan di menu Panduan.</p></details>
       <details class="faq"><summary>Berapa lama masa aktif Pro?</summary><p class="hint">Tanggal berlaku tampil di kartu hasil setelah aktivasi berhasil.</p></details>
       <details class="faq"><summary>Aktivasi gagal, kredit saya hilang?</summary><p class="hint">Kredit dikembalikan kalau aktivasi gagal. Kalau tidak kembali, chat admin.</p></details>
       <details class="faq"><summary>Link login tidak masuk?</summary><p class="hint">Cek folder spam, tunggu beberapa menit, atau chat admin.</p></details>
     </div>
-    <div class="card"><h2>Ulasan member</h2><div id="revList"></div></div>
     <div data-t="me" id="profile">
       <div class="card phero">
         <div class="ava"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><img id="pp" alt="Foto profil" hidden>
@@ -409,7 +433,7 @@ input,textarea,select{font-size:16px!important}
       </div>
       <div class="ptitle">Lainnya</div>
       <div class="card plist">
-        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1110.3 18M7 6h1v4"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList"></div></div></details>
+        <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1110.3 18M7 6h1v4"/></svg><span>Harga kredit</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="priceList" class="packs"></div></div></details>
         <details class="prow" data-group="prof"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/></svg><span>Beri ulasan</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="pbody"><div id="stars"><button type="button" data-s="1" aria-label="1 bintang">★</button><button type="button" data-s="2" aria-label="2 bintang">★</button><button type="button" data-s="3" aria-label="3 bintang">★</button><button type="button" data-s="4" aria-label="4 bintang">★</button><button type="button" data-s="5" aria-label="5 bintang">★</button></div><input id="rvText" maxlength="200" placeholder="Tulis pengalaman kamu"><button class="primary" id="rvSend" type="button">Kirim ulasan</button></div></details>
         <button type="button" class="pout" id="pOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
       </div>
@@ -804,6 +828,8 @@ function renderMe() {
   $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
   $('noTokenCard').hidden = isAdmin || ME.tokens > 0
   $('adminBtn').hidden = !isAdmin
+  $('goAct').hidden = !isAdmin && !(ME.tokens > 0)
+  $('goAct').onclick = () => setTab('act')
   $('lowCard').hidden = isAdmin || !(ME.tokens > 0 && ME.tokens <= 2)
   $('lowText').textContent = 'Token kamu tinggal ' + ME.tokens
   $('lowBtn').onclick = $('buyBtn').onclick = showPrices
@@ -820,10 +846,14 @@ document.addEventListener('click', e => {
   needLogin()
 }, true)
 function renderGuest(j) {
-  $('memberBox').hidden = $('noTokenCard').hidden = $('lowCard').hidden = $('adminBtn').hidden = true
+  $('memberBox').querySelector('.row').hidden = true
+  $('noTokenCard').hidden = $('lowCard').hidden = $('adminBtn').hidden = true
   $('csFab').style.display = 'none'
   $('guestCard').hidden = false
+  $('memberBox').before($('guestCard')) // tamu: tombol masuk dulu, daftar harga di bawahnya
   $('guestBtn').onclick = toLogin
+  $('goAct').hidden = true
+  document.querySelectorAll('.stats .stat:not(.all)').forEach(x => x.hidden = true)
   $('st-all').textContent = (j.stats.all || 0).toLocaleString('id-ID')
   renderExtra(j)
 }
@@ -912,7 +942,7 @@ function copyOf(el, edit) {
   c.hidden = false
   c.querySelectorAll('[hidden]').forEach(x => { if (!x.classList.contains('keep')) x.hidden = false })
   c.querySelectorAll('input').forEach(x => x.setAttribute('value', x.value = ''))
-  c.querySelectorAll('.msg,.logbox').forEach(x => x.remove())
+  c.querySelectorAll('.msg,.logbox,.hprice').forEach(x => x.remove())
   if (edit) edit(c)
   ;[c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'))
   return c.outerHTML
@@ -966,6 +996,7 @@ function jump(d) {
   scene(i, tRun)
 }
 $('tPrev').onclick = () => jump(-1)
+$('tutDrop').ontoggle = () => { if (!$('tutDrop').open) stopTut() }
 $('tNext').onclick = () => jump(1)
 function scene(i, run) {
   if (run !== tRun) return
@@ -1002,6 +1033,27 @@ function setTab(t) {
 }
 document.querySelectorAll('#nav button').forEach(b => { b.onclick = () => setTab(b.dataset.n) })
 function line(parent, tag, text) { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el }
+function drawPacks(box, prices) {
+  box.innerHTML = ''
+  // harga per kredit dipakai untuk menandai paket paling hemat
+  const harga = p => Number(String(p.price).replace(/\D/g, '')) * (/\d\s*(rb|ribu|k)\b/i.test(p.price) ? 1000 : 1)
+  const satuan = p => harga(p) / p.credit
+  const termurah = Math.min(...prices.map(satuan)), termahal = Math.max(...prices.map(satuan))
+  prices.forEach(p => {
+    const hemat = termahal > termurah && satuan(p) === termurah
+    const d = document.createElement('div'); d.className = 'pack' + (hemat ? ' best' : '')
+    if (hemat) line(d, 'em', 'Paling hemat')
+    const kiri = line(d, 'div', ''); kiri.className = 'pinfo'
+    line(kiri, 'b', p.credit + ' kredit')
+    line(kiri, 'small', 'Rp' + Math.round(satuan(p)).toLocaleString('id-ID') + ' per kredit')
+    const kanan = line(d, 'div', ''); kanan.className = 'pbuy'
+    line(kanan, 'strong', p.price)
+    const b = line(kanan, 'button', 'Beli'); b.type = 'button'
+    b.onclick = once(async () => { if (!ME) return needLogin(); await bayar('create', p.credit) })
+    box.append(d)
+  })
+  if (!prices.length) line(box, 'p', 'Harga belum diatur. Chat admin.')
+}
 function renderExtra(j) {
   if (ME) {
   $('downCard').hidden = !j.status?.down
@@ -1013,15 +1065,7 @@ function renderExtra(j) {
   if (document.activeElement !== $('pNm') && !$('pNm').value) $('pNm').value = ME.name || ''
   if (ME.avatar) { $('pp').src = ME.avatar; $('pp').hidden = false }
   }
-  $('priceList').innerHTML = ''
-  j.prices.forEach(p => {
-    const d = document.createElement('div'); d.className = 'kvs'
-    line(d, 'b', p.credit + ' kredit'); line(d, 'span', p.price)
-    const b = line(d, 'button', 'Beli'); b.className = 'mini'
-    b.onclick = once(async () => { if (!ME) return needLogin(); await bayar('create', p.credit) })
-    $('priceList').append(d)
-  })
-  if (!j.prices.length) line($('priceList'), 'p', 'Harga belum diatur. Chat admin.')
+  drawPacks($('priceList'), j.prices); drawPacks($('homeList'), j.prices)
   $('revList').innerHTML = ''
   j.reviews.forEach(r => {
     const d = document.createElement('div'); d.className = 'item'
