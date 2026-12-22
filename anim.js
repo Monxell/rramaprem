@@ -23,7 +23,7 @@ html #nav button.on i{animation:uiPop .3s}
 
   /* tombol memantul saat ditekan */
   addEventListener('click', e => {
-    const b = e.target.closest('button,a,summary,label.cam')
+    const b = e.target.closest('button,a,label.cam')
     if (!b || b.disabled || calm()) return
     b.animate({ scale: ['1', '.92', '1.03', '1'] }, { duration: 320, easing: 'ease-out' })
   }, true)
@@ -53,9 +53,16 @@ html #nav button.on i{animation:uiPop .3s}
     const to = open ? d.offsetHeight : head.offsetHeight + frame
     d.style.overflow = 'hidden'
     d.classList.toggle('closing', !open)
-    const a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    // isi dropdown memudar sambil turun saat dibuka, kebalikannya saat ditutup
+    const inner = [...d.children].filter(x => x !== head)
+    inner.forEach(x => {
+      x.getAnimations().forEach(n => n.cancel())
+      const hide = { opacity: 0, translate: '0 -10px' }, show = { opacity: 1, translate: '0 0' }
+      x.animate(open ? [hide, show] : [show, hide], { duration: open ? 360 : 220, easing: 'ease-out', fill: open ? 'none' : 'forwards' })
+    })
+    const a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' })
     running.set(d, a)
-    a.onfinish = () => { d.open = open; d.style.overflow = ''; d.classList.remove('closing'); running.delete(d) }
+    a.onfinish = () => { d.open = open; d.style.overflow = ''; d.classList.remove('closing'); running.delete(d); if (!open) inner.forEach(x => x.getAnimations().forEach(n => n.cancel())) }
   }
   addEventListener('click', e => {
     const head = e.target.closest('summary')

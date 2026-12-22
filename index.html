@@ -234,7 +234,7 @@ input,textarea,select{font-size:16px!important}
 /* header selalu menempel; bayangan atas menutup celah di atasnya */
 .wrap>.head{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:14;box-shadow:0 -30px 0 var(--bg),0 10px 24px rgba(0,0,0,.25)}
 .prow.closing .chev{transform:none}
-#tut{height:min(640px,82vh)}
+#tut{height:min(460px,64vh)}
 #tScene{justify-content:flex-start;min-height:0;gap:6px}
 #tScene>b{font-size:17px;margin:10px 0 0}
 #tScene>p{font-size:13px}
@@ -296,6 +296,11 @@ input,textarea,select{font-size:16px!important}
 #csFab{width:48px;height:48px}
 #csFab svg{width:22px;height:22px}
 #csDot{top:2px;right:2px}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.faq[open]:not(.closing) summary::after{transform:rotate(225deg)}
+.hprice summary::after,.faq summary::after,.prow .chev{transition:transform .36s cubic-bezier(.32,.72,0,1)}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -667,7 +672,7 @@ async function generate(btn) {
 }
 $('bgAuto').onclick = () => generate($('bgAuto'))
 
-/* result cardd */
+/* result card */
 function copyBtn(text) {
   const b = document.createElement('button'); b.className = 'mini'; b.textContent = 'Salin'
   b.onclick = async () => {
@@ -784,7 +789,7 @@ async function activate(path, data) {
   return r.ok ? j : { ...j, ok: false, stop: true }
   } finally { activating-- }
 }
-function showPrices() { setTab('me'); const d = $('priceList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
+function showPrices() { setTab('home'); const d = $('homeList').closest('details'); d.open = true; setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300) }
 /* bayar QRIS */
 let payTimer = null
 function closePay() { clearTimeout(payTimer); payTimer = null; $('payBox').hidden = true }
@@ -856,6 +861,8 @@ function renderGuest(j) {
   document.querySelectorAll('.stats .stat:not(.all)').forEach(x => x.hidden = true)
   $('st-all').textContent = (j.stats.all || 0).toLocaleString('id-ID')
   renderExtra(j)
+  $('histBtn').hidden = true
+  $('revList').closest('.card').hidden = !j.reviews.length
 }
 async function loadMe() {
   const r = await fetch('/api/me').catch(() => null)
@@ -960,7 +967,7 @@ const nav = n => '<div class="tnav">' + [...$('nav').children].map(x => '<span c
 const app = (top, items) => '<div class="card"><small>Contoh tampilan ' + top + '</small>' + items + '</div>'
 const SCENES = [
   ['Daftar akun', 'Tekan tombol Masuk atau Daftar di Beranda, lalu pilih tab Daftar. Isi nama, email, dan password minimal 6 karakter, lalu tekan tombol Daftar.', () => '<div class="modes"><span class="mode">Masuk</span><span class="mode on">Daftar</span></div><div class="card"><label>Nama</label><input value="Budi"><label>Email</label><input value="budi@gmail.com"><label>Password</label><input type="password" value="rahasia"><span class="primary thit">Daftar</span></div>'],
-  ['Isi kredit', 'Kalau token masih nol, buka menu Profil, pilih Harga kredit, lalu tekan Beli. Bayar lewat QRIS sesuai nominal yang tampil. Token masuk otomatis.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0' }) + '<div class="card"><b>Harga kredit</b><p class="hint">Pilih paket kredit</p><span class="primary thit">Beli</span></div>'],
+  ['Isi kredit', 'Kalau token masih nol, buka Daftar harga kredit di Beranda, lalu tekan Beli. Bayar lewat QRIS sesuai nominal yang tampil. Token masuk otomatis.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '0'; c.querySelector('#goAct').remove() }) + '<div class="card"><b>Daftar harga kredit</b><p class="hint">Pilih paket kredit</p><span class="primary thit">Beli</span></div>'],
   ['Buka menu Aktivasi', 'Setelah token masuk, tekan menu Aktivasi di bagian bawah layar.', () => copyOf($('memberBox'), c => { c.querySelector('#tokCount').textContent = '5' }) + nav('act')],
   ['Pilih mode Manual', 'Pilih Manual kalau mau mengaktifkan Pro di email kamu sendiri.', () => modes('#modeManual')],
   ['Isi email kamu', 'Ketik email Alight Motion kamu dengan benar, lalu tekan Kirim Magic Link. Tunggu sampai muncul tulisan link terkirim.', () => manual(1, c => { fill(c, '#em', 'kamu@gmail.com'); hit(c, '#b1') })],

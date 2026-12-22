@@ -1,4 +1,4 @@
-const { sb, getStatus, logToken, requireUser, json } = require('../lib/core')
+const { internalKey, sb, getStatus, logToken, requireUser, json } = require('../lib/core')
 
 // token hanya dipotong dan dikembalikan di sini, tidak pernah atas permintaan browser
 const PATHS = { 'verify-link': j => j.ok && j.premiumActive, 'am/generate': j => j.ok && j.success }
@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
     let j, good = false
     try {
       const r = await fetch('https://' + req.headers.host + '/api/proxy?path=' + path, {
-        method: 'POST', headers: { 'content-type': 'application/json', cookie: req.headers.cookie || '' },
+        method: 'POST', headers: { 'content-type': 'application/json', cookie: req.headers.cookie || '', 'x-internal': internalKey() },
         body: JSON.stringify(data || {}), signal: AbortSignal.timeout(50000)
       })
       j = await r.json()
