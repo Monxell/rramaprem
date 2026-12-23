@@ -90,3 +90,17 @@ window.gerak = () => document.documentElement.hasAttribute('data-lite') ? 'insta
 :root[data-lite] .genlog li.run::before,:root[data-lite] .spin,:root[data-lite] button.primary:disabled::before{animation:spin .8s linear infinite!important}`
   document.head.append(css)
 })()
+
+/* scroll reveal: kartu di bawah layar muncul saat digulir */
+addEventListener('DOMContentLoaded', () => {
+  if ('lite' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return
+  const css = document.createElement('style')
+  css.textContent = '.sr{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)!important}.sr.sr-off{opacity:0;transform:translateY(28px)}'
+  document.head.append(css)
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    const el = x.target
+    if (x.isIntersecting) { el.classList.remove('sr-off'); io.unobserve(el) }
+    else if (x.boundingClientRect.height && x.boundingClientRect.top > innerHeight * .8) el.classList.add('sr', 'sr-off')
+  }), { rootMargin: '0px 0px -24px 0px' })
+  document.querySelectorAll('.wrap .card:not(.head), .wrap .stat').forEach(el => io.observe(el))
+})

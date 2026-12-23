@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html class="booting" lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -348,6 +348,27 @@ button.ghost:disabled{opacity:.55;cursor:default}
 :root[data-theme=light] .lrow .r1{color:#a16207}:root[data-theme=light] .lrow .r2{color:#64748b}:root[data-theme=light] .lrow .r3{color:#9a5b2a}
 .lrow .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .lrow small{flex:none;color:var(--dim)}
+@keyframes sk{to{background-position:-200% 0}}
+.sk{display:block;height:44px;margin:10px 0;border-radius:12px}
+.sk{background:linear-gradient(90deg,var(--card2) 30%,var(--line) 50%,var(--card2) 70%) 0 0/200% 100%!important;animation:sk 1.2s linear infinite!important}
+#resultBox .logbox .genlog{max-height:340px}
+.booting body{visibility:visible!important}
+.booting .wrap,.booting #nav{pointer-events:none}
+.booting .wrap :is(.card:not(.head)>*,.stat small,.stat b){background:linear-gradient(90deg,var(--card2) 30%,var(--line) 50%,var(--card2) 70%) 0 0/200% 100%!important;animation:sk 1.2s linear infinite!important}
+.booting .wrap :is(.card:not(.head)>*,.stat small,.stat b){color:transparent!important;border-color:transparent!important;border-radius:10px;box-shadow:none!important}
+.booting .wrap .stat small,.booting .wrap .stat b{display:block;min-width:70px;margin-bottom:6px}
+.booting .wrap :is(.card:not(.head)>* *,.stat .sq,#boardBtn){visibility:hidden}
+/* dock ala iOS */
+#nav{display:flex;justify-content:center;gap:18px;width:max-content;max-width:calc(100% - 24px);padding:12px 18px 14px;border-radius:30px;background:rgba(128,128,145,.22);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+#nav button{position:relative;padding:0;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#nav button:active{transform:translateY(-8px) scale(1.15)}
+#nav button i,#nav button.on i{width:56px;height:56px;border-radius:15px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+#nav button[data-n="home"] i{background:linear-gradient(#5ac8fa,#007aff)}
+#nav button[data-n="act"] i{background:linear-gradient(#ffd60a,#ff9500)}
+#nav button[data-n="me"] i{background:linear-gradient(#b0b0ba,#63636e)}
+#nav .ic{width:28px;height:28px}
+#nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#nav button.on::after{content:"";position:absolute;left:50%;bottom:-9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ink)}
 </style>
 </head>
 <body style="visibility:hidden">
@@ -697,15 +718,22 @@ $('b3').onclick = once(async () => {
   if (!raw) return say('m2', 'Link kosong', 0)
   const b = $('b3'); busy(b, true, 'Memverifikasi...')
   $('manLog').replaceChildren()
+  note('Link login diterima', true, 'manLog')
   const done = logStep('Cek token dan verifikasi link (bisa 5-25 detik)...', 'manLog')
   try {
     const j = await activate('verify-link', { email: $('w-em').textContent, magicLink: raw, customOrderId: randOrderId() })
     if (j.ok && j.premiumActive) {
       done(true, 'Verifikasi berhasil')
       const u = j.userData || {}
+      note('Paket ' + (u.planName || 'Pro') + ' aktif', true, 'manLog')
+      if (typeof j.tokens === 'number') note('Sisa token: ' + j.tokens, true, 'manLog')
+      note('Tersimpan di Riwayat', true, 'manLog')
       $('resultBox').replaceChildren(resultBlock({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil }, 'manual'))
       saveSuccess({ email: u.email, orderId: u.orderId, planName: u.planName, validUntil: u.validUntil, method: 'manual' })
       askReview()
+      keepLog('manLog')
+  $('manLog').closest('.logbox').scrollIntoView({ block: 'center', behavior: gerak() }) // jangan tertutup dock
+      await new Promise(r => setTimeout(r, 3000)) // beri waktu membaca log
       dropLink(); showStep(1); showView('result'); loadMe()
     } else { done(false, j.message || j.error || 'Verifikasi gagal'); say('m2', j.message || j.error || 'Verifikasi gagal', 0); loadMe() }
   } catch (e) { done(false, 'server gak nyambung'); say('m2', 'server gak nyambung: ' + e.message, 0) }
@@ -749,6 +777,13 @@ function logStep(text, id = 'genLog') {
     li.append(b)
   }
 }
+const note = (text, ok = true, id) => logStep(text, id)(ok)
+function keepLog(id) {
+  const copy = $(id).closest('.logbox').cloneNode(true)
+  copy.querySelector('ul').removeAttribute('id')
+  copy.querySelectorAll('button').forEach(b => b.remove())
+  $('resultBox').append(copy)
+}
 async function generate(btn) {
   if (btn.disabled) return
   const total = qty
@@ -763,6 +798,7 @@ async function generate(btn) {
   for (let i = 1; i <= total; i++) {
     const label = total > 1 ? 'Akun ' + i + '/' + total + ': ' : ''
     const customOrderId = randOrderId()
+    note(label + 'order ID ' + customOrderId + ' dibuat')
     const done = logStep(label + 'cek token dan buat akun (bisa 5-25 detik)...')
     try {
       const j = await activate('am/generate', { customOrderId })
@@ -771,7 +807,9 @@ async function generate(btn) {
         done(true, label + 'akun jadi: ' + j.email)
         box.append(resultBlock({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil }, 'auto'))
         saveSuccess({ email: j.email, orderId: j.orderId, planName: j.planName, validUntil: j.validUntil, method: 'auto' })
-        logStep(label + 'tersimpan di Riwayat')(true)
+        note(label + 'paket ' + (j.planName || 'Pro') + ' aktif')
+        if (typeof j.tokens === 'number') note(label + 'sisa token: ' + j.tokens)
+        note(label + 'tersimpan di Riwayat')
       } else {
         const why = j.message || j.error || 'gagal dibuat'
         done(false, label + why); box.append(resultNote('Akun ' + i + ': ' + why, 0))
@@ -784,6 +822,9 @@ async function generate(btn) {
   loadMe()
   logStep('Selesai: ' + okCount + ' dari ' + total + ' akun berhasil')(okCount > 0)
   if (okCount) { box.append(resultNote(okCount + ' dari ' + total + ' akun berhasil dibuat', 1)); askReview() }
+  keepLog('genLog')
+  $('genLog').closest('.logbox').scrollIntoView({ block: 'center', behavior: gerak() }) // jangan tertutup dock
+  await new Promise(r => setTimeout(r, 3000)) // beri waktu membaca log
   showView('result')
   busy(btn, false, autoLabel())
   setQty(qty)
@@ -1241,7 +1282,8 @@ function renderBoard() {
   start.setUTCDate(period === 'week' ? now.getUTCDate() - (now.getUTCDay() + 6) % 7 : 1)
   const tgl = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   $('boardWhen').textContent = period === 'all' ? 'Sepanjang masa' : tgl(start) + ' sampai ' + tgl(now)
-  if (!list.length) line(box, 'p', boards[period] === undefined ? 'Memuat…' : boards[period] === null ? 'Data belum tersedia. Coba lagi nanti.' : 'Belum ada aktivasi di periode ini.').className = 'hint'
+  if (boards[period] === undefined) box.innerHTML = '<i class="sk"></i>'.repeat(6)
+  else if (!list.length) line(box, 'p', boards[period] === null ? 'Data belum tersedia. Coba lagi nanti.' : 'Belum ada aktivasi di periode ini.').className = 'hint'
   list.forEach((x, i) => {
     const d = line(box, 'div', ''); d.className = 'lrow'
     line(d, 'b', i + 1).className = 'rank r' + (i + 1)
@@ -1347,7 +1389,7 @@ $('logoutBtn').onclick = async () => {
   location.replace('/')
 }
 setMode('manual'); showStep(1); renderStats(); renderHistory()
-loadMe(); loadBroadcasts()
+loadMe().finally(() => document.documentElement.classList.remove('booting')); loadBroadcasts()
 </script>
 
 </body>
