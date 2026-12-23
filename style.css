@@ -85,9 +85,6 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 @keyframes spin{to{transform:rotate(360deg)}}
 body{transition:background-color .35s,color .35s}
 .card,.stat,.item,.acc,.guidebox,.ok-card,input,.mode,.ibtn,.st span,button{transition:background-color .3s,border-color .3s,color .3s,transform .2s,box-shadow .2s,opacity .2s}
-.card{animation:fadeUp .4s ease both}
-.view.on{animation:fadeUp .35s ease both}
-.stat{animation:fadeUp .4s ease both}
 .stats .stat:nth-child(2){animation-delay:.08s}
 .stat:hover{transform:translateY(-2px)}
 .gstep{animation:fadeUp .4s ease both}
@@ -98,7 +95,6 @@ body{transition:background-color .35s,color .35s}
 .gstep:nth-child(5){animation-delay:.19s}
 .gstep:nth-child(6){animation-delay:.23s}
 .guidebox{animation:fadeUp .4s ease .1s both}
-.item{animation:fadeUp .35s ease both}
 .ok-card{animation:popIn .45s cubic-bezier(.2,.8,.2,1) both}
 .sq{animation:popIn .5s ease both}
 .logo{animation:floaty 4s ease-in-out infinite}
@@ -312,7 +308,7 @@ button.ghost:disabled{opacity:.55;cursor:default}
 .booting .wrap .stat small,.booting .wrap .stat b{display:block;min-width:70px;margin-bottom:6px}
 .booting .wrap :is(.card:not(.head)>* *,.stat .sq,#boardBtn){visibility:hidden}
 /* dock ala iOS */
-#nav{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:360px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:999px;background:rgba(128,128,145,.2);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);z-index:15}
+#nav{position:fixed;left:16px;right:16px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:360px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:999px;background:rgba(128,128,145,.2);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14);z-index:15}
 #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border:1px solid transparent;border-radius:999px;background:none;color:var(--ink);font:600 11px var(--ui);outline:none;transition:background-color .25s,border-color .25s,transform .2s}
 #nav button i{display:grid;place-items:center;font-style:normal}
 #nav button.on{background:rgba(150,150,168,.28);border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
@@ -326,9 +322,9 @@ button.ghost:disabled{opacity:.55;cursor:default}
 :root[data-theme=light] .head .brand{background-image:linear-gradient(105deg,var(--ink) 40%,#b45309 50%,var(--ink) 60%)}
 @keyframes shine{0%,55%{background-position:100% 0}100%{background-position:0 0}}
 /* kaca ala dock iOS untuk semua kartu; warna tetap */
-:root{--glass:rgba(128,128,145,.11);--glass-line:rgba(255,255,255,.14);--glass-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
-:root[data-theme=light]{--glass:rgba(255,255,255,.62);--glass-line:rgba(0,0,0,.08);--glass-shadow:0 10px 26px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.9)}
-.card,.stat,.acc,.mode:not(.on){background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+:root{--glass:rgba(128,128,145,.11);--glass-line:rgba(255,255,255,.14);--glass-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14)}
+:root[data-theme=light]{--glass:rgba(255,255,255,.62);--glass-line:rgba(0,0,0,.08);--glass-shadow:0 4px 12px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9)}
+.card,.stat,.acc,.mode:not(.on){background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .card,.stat,.acc{border-radius:30px}
 .item,.logbox,.packs .pack,.ibtn,input,button.ghost,#boardBtn{background-color:var(--glass);border-color:var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .item,.logbox,.packs .pack{border-radius:22px}
@@ -348,7 +344,7 @@ button.ghost:disabled{opacity:.55;cursor:default}
 .pout.csOpen{color:var(--ink);border-top:1px solid var(--line)}
 body.unread #nav button:last-of-type::after{content:"";position:absolute;top:8px;right:28%;width:10px;height:10px;border-radius:50%;background:#ff4757}
 /* kotak chat: disamakan dengan kartu lain */
-#chatBox{border-radius:30px;padding:18px;background:color-mix(in srgb,var(--card) 88%,transparent);border-color:var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+#chatBox{border-radius:30px;padding:18px;background:color-mix(in srgb,var(--card) 88%,transparent);border-color:var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #chatBox>.row b{font-size:17px;font-weight:800}
 #chatBox .mini{border-radius:14px}
 #chatMsgs{margin-top:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -380,3 +376,5 @@ body.unread #nav button:last-of-type::after{content:"";position:absolute;top:8px
 #chatBox .tpl button{width:100%;max-width:none;white-space:normal;line-height:1.3}
 #chatBox .tpl[hidden],#chatBox .bubs:not(:empty)+.tpl{display:none}
 .bub .jam{display:block;font-size:10px;opacity:.6;text-align:right;margin-top:2px}
+/* latar lebih pekat supaya teks tetap terbaca dengan blur kecil */
+.wrap>.head,#chatBox{background:color-mix(in srgb,var(--card) 92%,transparent)}
