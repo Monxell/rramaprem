@@ -64,3 +64,27 @@
     ;(field || yes).focus()
   })
 })()
+
+// gelembung chat: isi pesan + jam (tanggal ikut kalau bukan hari ini)
+window.chatBubble = (list, text, me, at) => {
+  const d = document.createElement('div'), t = document.createElement('small')
+  d.className = 'bub' + (me ? ' me' : '')
+  d.textContent = text
+  t.className = 'jam'
+  if (at) {
+    const w = new Date(at), jam = w.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    t.textContent = w.toDateString() === new Date().toDateString() ? jam : w.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + jam
+  } else t.textContent = 'Mengirim...'
+  d.append(t); list.append(d); list.scrollTop = list.scrollHeight
+  return d
+}
+// kirim pesan dengan gelembung sementara; dibuang lagi kalau gagal
+window.chatSend = async (list, data) => {
+  const d = chatBubble(list, data.body, true)
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }).catch(() => null)
+  if (r && r.ok) { d.lastChild.textContent = 'Terkirim'; return true }
+  d.remove()
+  const j = r ? await r.json().catch(() => ({})) : {}
+  toast(j.message || 'Pesan gagal dikirim', 'err')
+  return false
+}

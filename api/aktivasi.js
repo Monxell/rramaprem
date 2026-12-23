@@ -29,6 +29,8 @@ module.exports = async (req, res) => {
       good = !!PATHS[path](j)
     } catch (e) { console.error(e.message); j = { ok: false, message: 'server aktivasi gak nyambung' } }
     await used
+    // untuk persentase di halaman status; gagal mencatat tidak membatalkan aktivasi
+    await sb('/rest/v1/attempts', { method: 'POST', body: { ok: good } }).catch(e => console.error(e.message))
     if (good) {
       // simpan akunnya; gagal menyimpan tidak membatalkan aktivasi
       const a = path === 'am/generate' ? j : j.userData || {}

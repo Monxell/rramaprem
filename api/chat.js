@@ -49,6 +49,16 @@ module.exports = async (req, res) => {
       }
       if (asGuest) await hit('chat:' + ip(req))
       await sb('/rest/v1/messages', { method: 'POST', body: row })
+      // balasan otomatis pertanyaan harga; kalau gagal, pesan user tetap terkirim
+      if (!isAdmin && body.toLowerCase() === 'berapa harga kredit?') {
+        try {
+          const [s] = await sb('/rest/v1/settings?key=eq.prices&select=value')
+          if (s?.value?.length) {
+            const text = 'Harga kredit:\n' + s.value.map(p => `• ${p.credit} kredit: ${p.price}`).join('\n') + '\n(balasan otomatis)'
+            await sb('/rest/v1/messages', { method: 'POST', body: { [col]: id, from_admin: true, body: text.slice(0, 500) } })
+          }
+        } catch (e) { console.error('balasan otomatis gagal:', e.message) }
+      }
       return json(res, 200, { ok: true })
     }
 

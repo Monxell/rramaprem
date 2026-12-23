@@ -91,16 +91,23 @@ window.gerak = () => document.documentElement.hasAttribute('data-lite') ? 'insta
   document.head.append(css)
 })()
 
-/* scroll reveal: kartu di bawah layar muncul saat digulir */
+/* scroll reveal: kartu muncul tiap kali digulir ke bawah */
 addEventListener('DOMContentLoaded', () => {
   if ('lite' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return
   const css = document.createElement('style')
-  css.textContent = '.sr{transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)!important}.sr.sr-off{opacity:0;transform:translateY(28px)}'
+  css.textContent = '.sr{transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.25,1.15)!important}.sr.sr-off{opacity:0;transform:translateY(48px) scale(.94);transition:none!important}.tscr .sr{opacity:1!important;transform:none!important}'
   document.head.append(css)
-  const io = new IntersectionObserver(list => list.forEach(x => {
-    const el = x.target
-    if (x.isIntersecting) { el.classList.remove('sr-off'); io.unobserve(el) }
-    else if (x.boundingClientRect.height && x.boundingClientRect.top > innerHeight * .8) el.classList.add('sr', 'sr-off')
-  }), { rootMargin: '0px 0px -24px 0px' })
-  document.querySelectorAll('.wrap .card:not(.head), .wrap .stat').forEach(el => io.observe(el))
+  // muncul: elemen masuk layar
+  const show = new IntersectionObserver(list => {
+    list.filter(x => x.isIntersecting).forEach((x, i) => {
+      x.target.style.transitionDelay = i * 90 + 'ms' // yang muncul bareng dibuat bergiliran
+      x.target.classList.remove('sr-off')
+    })
+  }, { rootMargin: '0px 0px -40px 0px' })
+  // siap lagi: elemen sudah sepenuhnya di bawah layar (digulir balik ke atas)
+  const arm = new IntersectionObserver(list => list.forEach(x => {
+    const r = x.boundingClientRect
+    if (!x.isIntersecting && r.height && r.top >= innerHeight) x.target.classList.add('sr', 'sr-off')
+  }))
+  document.querySelectorAll('.wrap .card:not(.head), .wrap .stat').forEach(el => { arm.observe(el); show.observe(el) })
 })

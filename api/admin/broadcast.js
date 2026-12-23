@@ -21,6 +21,11 @@ module.exports = async (req, res) => {
     } else if (typeof b.down === 'boolean') {
       const message = String(b.message || '').trim().slice(0, 200) || 'Aktivasi sedang gangguan. Coba lagi nanti, token kamu aman.'
       await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'status', value: { down: b.down, message } } })
+      // riwayat untuk halaman status
+      await (b.down
+        ? sb('/rest/v1/outages', { method: 'POST', body: { message } })
+        : sb('/rest/v1/outages?ended_at=is.null', { method: 'PATCH', body: { ended_at: new Date().toISOString() } })
+      ).catch(e => console.error(e.message))
     } else if (Array.isArray(b.prices)) {
       const value = b.prices.slice(0, 8).map(p => ({ credit: Math.floor(Number(p.credit)), price: String(p.price || '').trim().slice(0, 30) }))
       if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Isi jumlah kredit dan harga di setiap paket' })

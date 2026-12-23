@@ -223,3 +223,45 @@ grant execute on function public.leaderboard(timestamptz) to service_role;
 
 -- muat ulang daftar fungsi di API Supabase
 notify pgrst, 'reload schema';
+
+-- ===== HALAMAN STATUS: hasil aktivasi dan riwayat gangguan =====
+create table if not exists public.attempts (
+  id bigint generated always as identity primary key,
+  ok boolean not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists attempts_time_idx on public.attempts (created_at);
+create table if not exists public.outages (
+  id bigint generated always as identity primary key,
+  message text not null,
+  started_at timestamptz not null default now(),
+  ended_at timestamptz
+);
+-- hanya boleh ada satu gangguan yang belum selesai
+create unique index if not exists outages_one_open on public.outages ((true)) where ended_at is null;
+alter table public.attempts enable row level security;
+alter table public.outages enable row level security;
+revoke all on public.attempts, public.outages from anon, authenticated;
+grant select, insert on public.attempts to service_role;
+grant select, insert, update on public.outages to service_role;
+
+create or replace function public.public_status()
+returns json language sql stable as $$
+  with a as (
+    select ok, (created_at at time zone 'Asia/Jakarta')::date as d from public.attempts
+    where created_at >= now() - interval '30 days'
+  ), t as (select (now() at time zone 'Asia/Jakarta')::date as today)
+  select json_build_object(
+    'total',   (select count(*) from a),
+    'success', (select count(*) from a where ok),
+    'days',    (select json_agg(json_build_object('d', to_char(g.day, 'DD/MM'),
+                  'total', (select count(*) from a where a.d = g.day::date),
+                  'success', (select count(*) from a where a.d = g.day::date and ok)) order by g.day)
+                from t, generate_series(t.today - 13, t.today, interval '1 day') as g(day)),
+    'outages', (select coalesce(json_agg(o), '[]'::json) from
+                (select message, started_at, ended_at from public.outages order by started_at desc limit 10) o)
+  );
+$$;
+revoke execute on function public.public_status() from public, anon, authenticated;
+grant execute on function public.public_status() to service_role;
+notify pgrst, 'reload schema';

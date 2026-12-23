@@ -13,6 +13,11 @@ const upsert = (table, body) => sb('/rest/v1/' + table, { method: 'POST', prefer
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   try {
+    // halaman status: publik, tanpa login (digabung di sini supaya jumlah fungsi Vercel tidak bertambah)
+    if (req.method === 'GET' && req.query.status) {
+      const [status, summary] = await Promise.all([getStatus(), sb('/rest/v1/rpc/public_status', { method: 'POST', body: {} }).catch(e => { console.error(e.message); return null })])
+      return json(res, 200, { ok: true, status, summary })
+    }
     // leaderboard bersifat publik, sama seperti ulasan
     if (req.method === 'GET' && ['week', 'month', 'all'].includes(req.query.board)) return json(res, 200, { ok: true, board: await top(since(req.query.board)) })
     // tamu (belum login) hanya boleh melihat data publik
