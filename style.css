@@ -378,3 +378,27 @@ body.unread #nav button:last-of-type::after{content:"";position:absolute;top:8px
 .bub .jam{display:block;font-size:10px;opacity:.6;text-align:right;margin-top:2px}
 /* latar lebih pekat supaya teks tetap terbaca dengan blur kecil */
 .wrap>.head,#chatBox{background:color-mix(in srgb,var(--card) 92%,transparent)}
+/* tab di halaman riwayat */
+.htabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.htabs button.on{background:var(--white);color:var(--on);border-color:var(--white)}
+.htabs.four{grid-template-columns:repeat(4,1fr);gap:6px}.htabs.four button{padding-left:2px;padding-right:2px}
+/* statistik beranda: satu kartu, tiga kolom */
+.sum{grid-column:1/-1;display:flex;flex-wrap:wrap;padding:14px 8px 10px;margin:0;text-align:center}
+.stats .sum .stat{flex:1;min-width:0;padding:0 4px;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+.stats .sum .stat+.stat{border-left:1px solid var(--line)}
+.stats .sum .stat[hidden]{display:none}
+.stats .sum .sq{display:none}
+.stats .sum small{padding:0;font-size:11px}
+.stats .sum b{font-size:24px}
+.sum #boardBtn{flex-basis:100%;margin:10px 0 0;padding:10px}
+.stats .stat.svc{grid-column:1/-1}
+.stats .sum .stat.all small{padding:0;white-space:nowrap;min-height:0}.stats .sum .stat small{min-height:0}
+.stats .sum #boardBtn{display:flex;justify-content:space-between;align-items:center;margin:12px 8px 0;flex-basis:calc(100% - 16px);width:auto;padding:12px 0 4px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;color:inherit;transform:none}
+.stats .sum #boardBtn::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--dim);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.svc [hidden]{display:none!important}
+.svlog{margin-top:8px}.svlog summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:13px}
+.svlog{border-top:1px solid var(--line)}
+.svlog summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:12px 0 2px}
+.svlog summary::-webkit-details-marker{display:none}
+.svlog summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.svlog[open] summary::after{transform:rotate(225deg);margin-bottom:0}

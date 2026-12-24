@@ -37,11 +37,12 @@ module.exports = async (req, res) => {
     const fail = message => json(res, 400, { ok: false, message })
     // riwayat akun dan token milik sendiri (digabung di sini supaya jumlah fungsi Vercel tidak bertambah)
     if (req.method === 'GET' && req.query.history) {
-      const [accounts, logs] = await Promise.all([
+      const [accounts, logs, topups] = await Promise.all([
         sb(`/rest/v1/account_history?user_id=eq.${u.id}&select=email,order_id,valid_until,method,created_at&order=id.desc&limit=100`),
-        sb(`/rest/v1/token_logs?user_id=eq.${u.id}&select=delta,balance,reason,created_at&order=id.desc&limit=50`)
+        sb(`/rest/v1/token_logs?user_id=eq.${u.id}&select=delta,balance,reason,created_at&order=id.desc&limit=50`),
+        sb(`/rest/v1/payments?user_id=eq.${u.id}&select=credit,total,status,expired_at,created_at&order=created_at.desc&limit=20`)
       ])
-      return json(res, 200, { ok: true, accounts, logs })
+      return json(res, 200, { ok: true, accounts, logs, topups })
     }
     if (req.method === 'POST') {
       const b = req.body || {}

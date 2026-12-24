@@ -1,4 +1,4 @@
-const { internalKey, sb, getStatus, logToken, requireUser, json } = require('../lib/core')
+const { internalKey, sb, getStatus, logToken, requireUser, json, tooMany, hit } = require('../lib/core')
 
 // token hanya dipotong dan dikembalikan di sini, tidak pernah atas permintaan browser
 const PATHS = { 'verify-link': j => j.ok && j.premiumActive, 'am/generate': j => j.ok && j.success }
@@ -15,6 +15,10 @@ module.exports = async (req, res) => {
     if (!admin) {
       const status = await getStatus()
       if (status.down) return json(res, 503, { ok: false, message: status.message })
+      // maksimal 10 percobaan per 5 menit; dicatat dulu supaya request barengan ikut terhitung
+      const key = `aktivasi:${u.id}`
+      await hit(key)
+      if (await tooMany(key, 11, 5)) return json(res, 429, { ok: false, stop: true, message: 'Terlalu banyak percobaan. Tunggu 5 menit, token kamu aman.' })
       tokens = await sb('/rest/v1/rpc/consume_token', { method: 'POST', body: { uid: u.id } })
       if (tokens === null || tokens === undefined) return json(res, 402, { ok: false, message: 'Token kamu habis. Beli kredit lewat QRIS di Beranda.' })
       used = logToken(u.id, -1, tokens, 'Dipakai aktivasi') // dicatat sambil proxy berjalan

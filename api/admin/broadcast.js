@@ -1,4 +1,4 @@
-const { sb, getStatus, requireAdmin, json } = require('../../lib/core')
+const { sb, getStatus, logAdmin, requireAdmin, json } = require('../../lib/core')
 
 module.exports = async (req, res) => {
   try {
@@ -18,9 +18,11 @@ module.exports = async (req, res) => {
       const id = String(b.id || b.review || '')
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json(res, 400, { ok: false, message: 'ID tidak valid' })
       await sb(b.review ? `/rest/v1/reviews?user_id=eq.${id}` : `/rest/v1/broadcasts?id=eq.${id}`, { method: 'DELETE' })
+      await logAdmin(admin.id, b.review ? 'Hapus ulasan' : 'Hapus broadcast')
     } else if (typeof b.down === 'boolean') {
       const message = String(b.message || '').trim().slice(0, 200) || 'Aktivasi sedang gangguan. Coba lagi nanti, token kamu aman.'
       await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'status', value: { down: b.down, message } } })
+      await logAdmin(admin.id, b.down ? `Tandai gangguan: ${message}` : 'Layanan diaktifkan kembali')
       // riwayat untuk halaman status
       await (b.down
         ? sb('/rest/v1/outages', { method: 'POST', body: { message } })
@@ -30,10 +32,12 @@ module.exports = async (req, res) => {
       const value = b.prices.slice(0, 8).map(p => ({ credit: Math.floor(Number(p.credit)), price: String(p.price || '').trim().slice(0, 30) }))
       if (value.some(p => !(p.credit > 0) || !p.price)) return json(res, 400, { ok: false, message: 'Isi jumlah kredit dan harga di setiap paket' })
       await sb('/rest/v1/settings', { method: 'POST', prefer: 'resolution=merge-duplicates', body: { key: 'prices', value } })
+      await logAdmin(admin.id, 'Ubah harga: ' + value.map(p => `${p.credit} kredit ${p.price}`).join(', '))
     } else {
       const message = String(b.message || '').trim()
       if (!message || message.length > 500) return json(res, 400, { ok: false, message: 'Pesan 1-500 karakter' })
       await sb('/rest/v1/broadcasts', { method: 'POST', body: { message, created_by: admin.id } })
+      await logAdmin(admin.id, `Kirim broadcast: ${message.slice(0, 80)}`)
     }
     json(res, 200, { ok: true })
   } catch (e) { json(res, 500, { ok: false, message: e.message }) }

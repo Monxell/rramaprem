@@ -347,7 +347,8 @@ function renderStats() {
 }
 function emptyNote(box, text) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = text; box.append(e) }
 async function renderHistory() {
-  const box = $('hist'), tok = $('tokHist')
+  const box = $('hist'), tok = $('tokHist'), pay = $('payHist')
+  pay.replaceChildren()
   if (!ME) { box.replaceChildren(); tok.replaceChildren(); emptyNote(box, 'Masuk dulu untuk melihat riwayat.'); return }
   const r = await fetch('/api/me?history=1').catch(() => null)
   const j = r?.ok ? await r.json().catch(() => null) : null
@@ -368,7 +369,19 @@ async function renderHistory() {
     box.append(item)
   })
   filterHist()
-  if (!j) return
+  if (!j) return emptyNote(pay, 'Status top up gagal dimuat.')
+  if (!j.topups?.length) emptyNote(pay, 'Belum ada top up.')
+  ;(j.topups || []).forEach(x => {
+    const lewat = x.status === 'pending' && Date.parse(x.expired_at) < Date.now()
+    const [label, warna] = { paid: ['Lunas', 'var(--ok)'], cancelled: ['Dibatalkan', 'var(--err)'], expired: ['Kedaluwarsa', 'var(--err)'] }[lewat ? 'expired' : x.status] || ['Menunggu pembayaran', '']
+    const item = document.createElement('div'); item.className = 'item'
+    item.dataset.s = x.status === 'paid' ? 'paid' : x.status === 'pending' && !lewat ? 'pending' : 'gagal'
+    line(item, 'b', label).style.color = warna
+    line(item, 'div', x.credit + ' kredit · Rp' + Number(x.total).toLocaleString('id-ID'))
+    line(item, 'small', new Date(x.created_at).toLocaleString('id-ID'))
+    pay.append(item)
+  })
+  filterPay()
   if (!j.logs.length) emptyNote(tok, 'Belum ada riwayat token.')
   j.logs.forEach(x => {
     const item = document.createElement('div'); item.className = 'item'
@@ -385,6 +398,21 @@ function filterHist() {
   $('histNone').hidden = !items.length || found > 0
 }
 $('histSearch').oninput = filterHist
+function filterPay() {
+  const s = document.querySelector('#payTabs .on').dataset.s, items = [...$('payHist').querySelectorAll('.item')]
+  items.forEach(x => { x.hidden = !!s && x.dataset.s !== s })
+  $('payNone').hidden = !items.length || items.some(x => !x.hidden)
+}
+$('payTabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  document.querySelectorAll('#payTabs button').forEach(x => x.classList.toggle('on', x === b))
+  filterPay()
+}
+$('hTabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  document.querySelectorAll('#hTabs button').forEach(x => x.classList.toggle('on', x === b))
+  document.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane !== b.dataset.h)
+}
 $('clearHist').onclick = once(async () => {
   if (!ME) return needLogin()
   if (!await ask('Hapus semua riwayat akun? Riwayat token tidak ikut terhapus.', { ok: 'Hapus' })) return
@@ -772,11 +800,13 @@ showBoard()
 async function loadStatus() {
   const r = await fetch('/api/me?status=1').catch(() => null)
   const s = r?.ok ? (await r.json().catch(() => null))?.summary : null
-  if (!s) { $('svRateText').textContent = 'Data belum tersedia'; $('svOuts').textContent = 'Data belum tersedia'; return }
+  if (!s) { $('svOuts').textContent = 'Data belum tersedia'; return }
   const num = n => n.toLocaleString('id-ID')
   const when = t => new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB'
   const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e }
   const enough = s.total >= 20 // di bawah ini persentasenya belum bisa dipercaya
+  $('svChart').hidden = !s.total
+  $('svRate').hidden = !enough
   $('svRate').textContent = enough ? num(Math.floor(s.success / s.total * 1000) / 10) + '%' : '-'
   $('svRateText').textContent = enough ? num(s.success) + ' dari ' + num(s.total) + ' percobaan' : 'Data belum cukup (' + s.total + ' percobaan)'
   $('svBars').replaceChildren(...s.days.map(d => {

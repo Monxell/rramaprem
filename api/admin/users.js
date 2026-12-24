@@ -29,6 +29,10 @@ module.exports = async (req, res) => {
       ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 50)
       return json(res, 200, { ok: true, topups })
     }
+    if (req.query.audit) {
+      const logs = await sb('/rest/v1/admin_logs?select=action,created_at,users(email)&order=id.desc&limit=50')
+      return json(res, 200, { ok: true, logs })
+    }
     const h = String(req.query.history || '')
     if (h) {
       if (!/^[0-9a-f-]{36}$/i.test(h)) return json(res, 400, { ok: false, message: 'ID tidak valid' })

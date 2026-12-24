@@ -231,8 +231,11 @@ input,textarea,select{font-size:16px!important}
 <div class="stat"><small>Member tanpa token</small><b id="s-empty">–</b></div>
 </div>
 <div class="card"><h2>Aktivasi 7 hari</h2><div class="bars" id="bars"></div></div>
-<div class="card"><h2>Leaderboard aktivasi</h2><div class="chips" id="lbTabs"><button class="mini on" data-p="week">Minggu ini</button><button class="mini" data-p="month">Bulan ini</button><button class="mini" data-p="all">Semua</button></div><div class="scroll" id="lbList"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
-<div class="card"><h2>Riwayat top up kredit</h2><div class="scroll" id="topList"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+<div class="card"><div class="chips" id="rTabs"><button class="mini on" data-r="lb">Leaderboard</button><button class="mini" data-r="top">Top up</button><button class="mini" data-r="log">Log admin</button></div>
+<div data-rp="lb"><div class="chips" id="lbTabs"><button class="mini on" data-p="week">Minggu ini</button><button class="mini" data-p="month">Bulan ini</button><button class="mini" data-p="all">Semua</button></div><div class="scroll" id="lbList"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+<div data-rp="top" hidden><div class="scroll" id="topList"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div></div>
+<div data-rp="log" hidden><div class="scroll" id="auditList"><i class="sk"></i></div></div>
+</div>
 </section>
 
 <section class="view card" id="v-mem"><h2>Cari akun aktivasi</h2>
@@ -314,9 +317,15 @@ async function loadTopups(){
     $('topList').innerHTML=j.topups.map(t=>`<div class="log"><div>${esc(t.user?.name||t.user?.email||'Member')}<small>${t.total?'QRIS, Rp'+Number(t.total).toLocaleString('id-ID'):'Ditambah admin'}</small><small>${new Date(t.at).toLocaleString('id-ID')}</small></div><b class="up">+${Number(t.credit)} kredit</b></div>`).join('')||'<p class="empty">Belum ada top up.</p>'
   }catch(e){$('topList').innerHTML='<p class="empty">'+esc(e.message)+'</p>'}
 }
+$('rTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;all('#rTabs button').forEach(x=>x.classList.toggle('on',x===b));all('[data-rp]').forEach(x=>x.hidden=x.dataset.rp!==b.dataset.r)}
 $('lbTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lbPeriod=b.dataset.p;all('#lbTabs button').forEach(x=>x.classList.toggle('on',x===b));$('lbList').innerHTML='<i class="sk"></i><i class="sk"></i><i class="sk"></i>';loadBoard()}
+async function loadAudit(){
+  try{const j=await api('/api/admin/users?audit=1')
+    $('auditList').innerHTML=j.logs.map(l=>`<div class="log"><div>${esc(l.action)}<small>${esc(l.users?.email||'admin')} · ${new Date(l.created_at).toLocaleString('id-ID')}</small></div></div>`).join('')||'<p class="empty">Belum ada aktivitas.</p>'
+  }catch(e){$('auditList').innerHTML='<p class="empty">'+esc(e.message)+'</p>'}
+}
 async function loadData(){
-  loadBoard();loadTopups()
+  loadBoard();loadTopups();loadAudit()
   const j=await api('/api/admin/users')
   USERS=j.items;renderUsers();drawNew()
   const s=j.stats

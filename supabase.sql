@@ -265,3 +265,14 @@ $$;
 revoke execute on function public.public_status() from public, anon, authenticated;
 grant execute on function public.public_status() to service_role;
 notify pgrst, 'reload schema';
+
+-- ===== LOG AKTIVITAS ADMIN =====
+create table if not exists public.admin_logs (
+  id bigint generated always as identity primary key,
+  admin_id uuid references public.users(id) on delete set null,
+  action text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.admin_logs enable row level security;
+revoke all on public.admin_logs from anon, authenticated;
+grant select, insert on public.admin_logs to service_role;

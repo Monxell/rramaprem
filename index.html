@@ -133,15 +133,18 @@
     </div>
   
     <div class="stats" data-t="home">
-      <div class="stat"><div><small>Total aktivasi saya</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
-      <div class="stat"><div><small>Aktivasi hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
-      <div class="stat all"><div><small>Total aktivasi semua member</small><b id="st-all">0</b></div><span class="sq" style="background:var(--white);color:var(--on)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2M16 3.1a4 4 0 010 7.8M21 21v-2a4 4 0 00-3-3.9"/></svg></span><button type="button" id="boardBtn">Lihat leaderboard</button></div>
+      <div class="card sum"><div class="stat"><div><small>Total saya</small><b id="st-total">0</b></div><span class="sq" style="background:var(--ok);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8M15 7h5v5"/></svg></span></div>
+      <div class="stat"><div><small>Hari ini</small><b id="st-today">0</b></div><span class="sq" style="background:var(--warn);color:#0a0a0e"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></span></div>
+      <div class="stat all"><div><small>Semua member</small><b id="st-all">0</b></div><span class="sq" style="background:var(--white);color:var(--on)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2M16 3.1a4 4 0 010 7.8M21 21v-2a4 4 0 00-3-3.9"/></svg></span></div>
+      <button type="button" id="boardBtn">Lihat leaderboard</button></div>
       <div class="stat all svc"><small>Status layanan</small><b id="st-status">-</b>
+        <div id="svChart" hidden>
         <small>Aktivasi berhasil, 30 hari terakhir</small><b id="svRate">-</b><p id="svRateText">Memuat...</p>
         <div id="svBars" role="img" aria-label="Keberhasilan per hari, 14 hari terakhir"></div>
         <p class="range"><span id="svFrom"></span><span>Hari ini</span></p>
-        <small>Riwayat gangguan</small><div id="svOuts"></div>
         <p>Persentase dihitung dari semua percobaan, termasuk yang gagal karena link salah atau kedaluwarsa.</p>
+        </div>
+        <details class="svlog"><summary>Riwayat gangguan</summary><div id="svOuts"></div></details>
       </div>
     </div>
     <div class="card"><h2>Ulasan member</h2><div id="revList"></div></div>
@@ -223,13 +226,20 @@
     <div class="card">
       <button class="mini back">Kembali</button>
       <h1>Riwayat</h1>
-      <p class="sub">Akun yang berhasil diaktivasi, tersimpan di akun kamu.</p>
-      <input id="histSearch" type="search" placeholder="Cari email atau order ID" aria-label="Cari riwayat">
-      <div id="hist"></div>
-      <div class="empty" id="histNone" hidden>Tidak ada riwayat yang cocok.</div>
-      <button class="ghost" id="clearHist">Hapus riwayat akun</button>
+      <div class="htabs" id="hTabs"><button class="mini on" data-h="acc">Akun</button><button class="mini" data-h="pay">Top up</button><button class="mini" data-h="tok">Token</button></div>
+      <div data-pane="acc">
+        <input id="histSearch" type="search" placeholder="Cari email atau order ID" aria-label="Cari riwayat">
+        <div id="hist"></div>
+        <div class="empty" id="histNone" hidden>Tidak ada riwayat yang cocok.</div>
+        <button class="ghost" id="clearHist">Hapus riwayat akun</button>
+      </div>
+      <div data-pane="pay" hidden>
+        <div class="htabs four" id="payTabs"><button class="mini on" data-s="">Semua</button><button class="mini" data-s="paid">Lunas</button><button class="mini" data-s="pending">Menunggu</button><button class="mini" data-s="gagal">Gagal</button></div>
+        <div id="payHist"></div>
+        <div class="empty" id="payNone" hidden>Tidak ada top up di filter ini.</div>
+      </div>
+      <div data-pane="tok" id="tokHist" hidden></div>
     </div>
-    <div class="card"><h2>Riwayat token</h2><div id="tokHist"></div></div>
   </section>
 
 </div>
