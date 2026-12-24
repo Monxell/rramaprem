@@ -402,3 +402,5 @@ body.unread #nav button:last-of-type::after{content:"";position:absolute;top:8px
 .svlog summary::-webkit-details-marker{display:none}
 .svlog summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .svlog[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+.svlog summary::after{transition:transform .2s}
+.hprice summary::after,.faq summary::after,.prow .chev{transition-duration:.2s}

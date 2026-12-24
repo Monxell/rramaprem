@@ -41,35 +41,19 @@ html #nav button.on i{animation:uiPop .3s}
     s.animate({ scale: ['0', '2.5'], opacity: [.25, 0] }, { duration: 550, easing: 'ease-out' }).onfinish = () => s.remove()
   })
 
-  /* dropdown (details): buka dan tutup meluncur */
-  const running = new WeakMap()
+  /* dropdown (details): tinggi tidak dianimasikan supaya layout tidak dihitung ulang tiap frame, isinya saja yang muncul halus */
   function slide(d, open) {
-    const head = d.querySelector('summary')
-    const from = d.offsetHeight
-    running.get(d)?.cancel()
-    d.open = true
-    const style = getComputedStyle(d)
-    const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-    const to = open ? d.offsetHeight : head.offsetHeight + frame
-    d.style.overflow = 'hidden'
-    d.classList.toggle('closing', !open)
-    // isi dropdown memudar sambil turun saat dibuka, kebalikannya saat ditutup
-    const inner = [...d.children].filter(x => x !== head)
-    inner.forEach(x => {
-      x.getAnimations().forEach(n => n.cancel())
-      const hide = { opacity: 0, translate: '0 -10px' }, show = { opacity: 1, translate: '0 0' }
-      x.animate(open ? [hide, show] : [show, hide], { duration: open ? 360 : 220, easing: 'ease-out', fill: open ? 'none' : 'forwards' })
-    })
-    const a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' })
-    running.set(d, a)
-    a.onfinish = () => { d.open = open; d.style.overflow = ''; d.classList.remove('closing'); running.delete(d); if (!open) inner.forEach(x => x.getAnimations().forEach(n => n.cancel())) }
+    d.open = open
+    if (!open) return
+    ;[...d.children].filter(x => x.tagName !== 'SUMMARY').forEach(x =>
+      x.animate([{ opacity: 0, translate: '0 -6px' }, { opacity: 1, translate: '0 0' }], { duration: 180, easing: 'ease-out' }))
   }
   addEventListener('click', e => {
     const head = e.target.closest('summary')
     if (!head || calm()) return
     e.preventDefault()
     const d = head.parentElement
-    const open = !d.open || d.classList.contains('closing')
+    const open = !d.open
     if (open && d.dataset.group) document.querySelectorAll(`details[data-group="${d.dataset.group}"][open]`).forEach(x => { if (x !== d) slide(x, false) })
     slide(d, open)
   })
