@@ -379,6 +379,11 @@ async function renderHistory() {
     line(item, 'b', label).style.color = warna
     line(item, 'div', x.credit + ' kredit · Rp' + Number(x.total).toLocaleString('id-ID'))
     line(item, 'small', new Date(x.created_at).toLocaleString('id-ID'))
+    if (item.dataset.s === 'gagal' && ME.role !== 'admin') {
+      const lagi = document.createElement('button'); lagi.type = 'button'; lagi.className = 'mini'; lagi.textContent = 'Pesan lagi'; lagi.style.cssText = 'display:block;margin-top:8px'
+      lagi.onclick = once(async () => { await bayar('create', x.credit) })
+      item.append(lagi)
+    }
     pay.append(item)
   })
   filterPay()
@@ -470,7 +475,7 @@ function payResult(j) {
   if (j.state === 'pending') { payCard(j.pay); showPay(j.pay); if (!payTimer) pollPay(); return }
   if (j.state) payCard(null)
   closePay()
-  if (j.state === 'paid') { toast('Pembayaran masuk, ' + j.credit + ' kredit ditambahkan', 'ok'); loadMe() }
+  if (j.state === 'paid') { loadMe(); ask(j.credit + ' kredit masuk. Mau langsung aktivasi?', { ok: 'Aktivasi sekarang', cancel: 'Nanti' }).then(y => { if (y) setTab('act') }) }
   else if (j.state === 'expired') toast('Tagihan kedaluwarsa, buat tagihan baru', 'err')
   else if (j.state === 'cancelled') toast('Tagihan dibatalkan')
   else if (j.state === 'sandbox') toast('Simulasi berhasil. Mode uji tidak menambah token')
@@ -498,6 +503,7 @@ function sweepPay() { if (!paySwept && ME && ME.role !== 'admin') { paySwept = t
 function renderMe() {
   const isAdmin = ME.role === 'admin'
   $('tokCount').textContent = isAdmin ? '∞' : ME.tokens
+  $('actTok').hidden = false; $('actTok').querySelector('b').textContent = isAdmin ? '∞' : ME.tokens
   $('noTokenCard').hidden = isAdmin || ME.tokens > 0
   $('adminBtn').hidden = !isAdmin
   $('goAct').hidden = !isAdmin && !(ME.tokens > 0)
@@ -906,3 +912,12 @@ $('logoutBtn').onclick = async () => {
 }
 setMode('manual'); showStep(1); renderStats(); renderHistory()
 loadMe().finally(() => document.documentElement.classList.remove('booting')); loadBroadcasts()
+
+// HP dengan RAM kecil ditawari mode ringan, sekali saja (deviceMemory cuma ada di browser berbasis Chromium)
+setTimeout(async () => {
+  try {
+    if (!(navigator.deviceMemory <= 2) || $('liteSw').checked || $('dlg') || !$('payBox').hidden || localStorage.getItem('am-lite-asked')) return
+    localStorage.setItem('am-lite-asked', '1')
+  } catch { return }
+  if (await ask('HP kamu RAM-nya kecil. Nyalakan mode ringan biar tidak patah-patah?', { ok: 'Nyalakan', cancel: 'Nanti' })) { $('liteSw').checked = true; $('liteSw').onchange() }
+}, 4000)

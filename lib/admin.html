@@ -106,6 +106,9 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 @keyframes spin{to{transform:rotate(360deg)}}
 body{transition:background-color .35s,color .35s}
 .card,.stat,.item,.acc,.guidebox,.ok-card,input,.mode,.ibtn,.st span,button{transition:background-color .3s,border-color .3s,color .3s,transform .2s,box-shadow .2s,opacity .2s}
+.card{animation:fadeUp .4s ease both}
+.view.on{animation:fadeUp .35s ease both}
+.stat{animation:fadeUp .4s ease both}
 .stats .stat:nth-child(2){animation-delay:.08s}
 .stat:hover{transform:translateY(-2px)}
 .gstep{animation:fadeUp .4s ease both}
@@ -116,6 +119,7 @@ body{transition:background-color .35s,color .35s}
 .gstep:nth-child(5){animation-delay:.19s}
 .gstep:nth-child(6){animation-delay:.23s}
 .guidebox{animation:fadeUp .4s ease .1s both}
+.item{animation:fadeUp .35s ease both}
 .ok-card{animation:popIn .45s cubic-bezier(.2,.8,.2,1) both}
 .sq{animation:popIn .5s ease both}
 .logo{animation:floaty 4s ease-in-out infinite}

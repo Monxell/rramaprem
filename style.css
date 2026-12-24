@@ -85,6 +85,9 @@ button.mini{border:1px solid var(--line);border-radius:99px;padding:8px 14px;bac
 @keyframes spin{to{transform:rotate(360deg)}}
 body{transition:background-color .35s,color .35s}
 .card,.stat,.item,.acc,.guidebox,.ok-card,input,.mode,.ibtn,.st span,button{transition:background-color .3s,border-color .3s,color .3s,transform .2s,box-shadow .2s,opacity .2s}
+.card{animation:fadeUp .4s ease both}
+.view.on{animation:fadeUp .35s ease both}
+.stat{animation:fadeUp .4s ease both}
 .stats .stat:nth-child(2){animation-delay:.08s}
 .stat:hover{transform:translateY(-2px)}
 .gstep{animation:fadeUp .4s ease both}
@@ -95,6 +98,7 @@ body{transition:background-color .35s,color .35s}
 .gstep:nth-child(5){animation-delay:.19s}
 .gstep:nth-child(6){animation-delay:.23s}
 .guidebox{animation:fadeUp .4s ease .1s both}
+.item{animation:fadeUp .35s ease both}
 .ok-card{animation:popIn .45s cubic-bezier(.2,.8,.2,1) both}
 .sq{animation:popIn .5s ease both}
 .logo{animation:floaty 4s ease-in-out infinite}
@@ -404,4 +408,20 @@ body.unread #nav button:last-of-type::after{content:"";position:absolute;top:8px
 .svlog[open] summary::after{transform:rotate(225deg);margin-bottom:0}
 .svlog summary::after{transition:transform .36s cubic-bezier(.32,.72,0,1)}
 .svlog[open].closing summary::after{transform:rotate(45deg)}
-:root.sliding :is(.card,.stat,.acc,.mode){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+.acttok{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:10px 20px 10px 10px;border:1px solid var(--glass-line);border-radius:99px;background:var(--glass);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.acttok[hidden]{display:none}
+.acttok-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--warn);color:#0a0a0e}
+.acttok-ic .ic{width:19px;height:19px}
+.acttok-tx{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3}
+.acttok-tx small{display:block;color:var(--dim);font-size:11.5px;font-weight:400}
+.acttok b{font-family:var(--mono);font-size:24px;line-height:1;color:var(--ink)}
+:root[data-lite] .acttok{-webkit-backdrop-filter:none;backdrop-filter:none}
+.stats .stat.svc{order:-1}
+.help .hprice{margin-top:0}
+.faqall>summary,.helprow{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer;font-weight:700;font-size:14px;padding:14px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.faqall>summary::-webkit-details-marker{display:none}
+.faqall>summary::after,.helprow::after{content:"";width:8px;height:8px;margin-right:4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.faqall[open]:not(.closing)>summary::after{transform:rotate(225deg)}
+.helprow::after{transform:rotate(-45deg)}
+.help .hprice{border:0;padding:0}.help .hprice>summary{padding:14px 0}

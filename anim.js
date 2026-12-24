@@ -52,7 +52,6 @@ html #nav button.on i{animation:uiPop .3s}
     const frame = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
     const to = open ? d.offsetHeight : head.offsetHeight + frame
     d.style.overflow = 'hidden'
-    document.documentElement.classList.add('sliding') // blur dimatikan selama bergerak biar tidak patah
     d.classList.toggle('closing', !open)
     // isi dropdown memudar sambil turun saat dibuka, kebalikannya saat ditutup
     const inner = [...d.children].filter(x => x !== head)
@@ -63,7 +62,7 @@ html #nav button.on i{animation:uiPop .3s}
     })
     const a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' })
     running.set(d, a)
-    a.onfinish = () => { d.open = open; d.style.overflow = ''; d.classList.remove('closing'); running.delete(d); document.documentElement.classList.remove('sliding'); if (!open) inner.forEach(x => x.getAnimations().forEach(n => n.cancel())) }
+    a.onfinish = () => { d.open = open; d.style.overflow = ''; d.classList.remove('closing'); running.delete(d); if (!open) inner.forEach(x => x.getAnimations().forEach(n => n.cancel())) }
   }
   addEventListener('click', e => {
     const head = e.target.closest('summary')
@@ -92,3 +91,17 @@ window.gerak = () => document.documentElement.hasAttribute('data-lite') ? 'insta
   document.head.append(css)
 })()
 
+/* scroll reveal: kartu muncul halus, cukup sekali */
+addEventListener('DOMContentLoaded', () => {
+  if ('lite' in document.documentElement.dataset || matchMedia('(prefers-reduced-motion:reduce)').matches || !('IntersectionObserver' in window)) return
+  const css = document.createElement('style')
+  css.textContent = '.sr{transition:opacity .4s ease-out,translate .4s ease-out!important}.sr.sr-off{opacity:0;translate:0 16px;transition:none!important}.tscr .sr{opacity:1!important;translate:none!important}'
+  document.head.append(css)
+  const io = new IntersectionObserver(list => list.forEach(x => {
+    const el = x.target
+    if (x.isIntersecting) { el.classList.remove('sr-off'); io.unobserve(el) }
+    // hanya kartu yang masih di bawah layar yang disembunyikan dulu
+    else if (x.boundingClientRect.height && x.boundingClientRect.top >= innerHeight) el.classList.add('sr', 'sr-off')
+  }))
+  document.querySelectorAll('.wrap .card:not(.head), .wrap .stat').forEach(el => io.observe(el))
+})
